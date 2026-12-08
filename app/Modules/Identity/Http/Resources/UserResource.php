@@ -27,7 +27,7 @@ final class UserResource extends JsonResource
             'email_verified' => $this->email_verified_at !== null,
             'has_password' => $this->password !== null,
             'preferred_locale' => $this->preferred_locale,
-            'created_at' => $this->created_at?->toIso8601ZuluString(),
+            'created_at' => $this->created_at->toIso8601ZuluString(),
         ];
     }
 }

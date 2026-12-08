@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 
 /**
  * ADR-007: consent per purpose with the policy version agreed to. Identity records
@@ -15,8 +15,8 @@ use Illuminate\Support\Carbon;
  * @property string $user_id
  * @property string $purpose
  * @property string $policy_version
- * @property Carbon $granted_at
- * @property Carbon|null $withdrawn_at
+ * @property CarbonImmutable $granted_at
+ * @property CarbonImmutable|null $withdrawn_at
  * @property string $channel
  */
 final class Consent extends Model

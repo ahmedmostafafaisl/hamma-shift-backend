@@ -16,24 +16,22 @@ use Illuminate\Mail\Mailables\Envelope;
  */
 final class RegistrationAttemptMail extends Mailable implements ShouldQueue
 {
-    public function __construct()
-    {
-        $this->onQueue(Queues::HIGH);
-    }
+    /** @var string */
+    public $queue = Queues::HIGH;
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: self::text('identity::messages.registration_attempt_subject'));
+        return new Envelope(subject: self::translate('identity::messages.registration_attempt_subject'));
     }
 
     public function content(): Content
     {
         $dir = app()->getLocale() === 'ar' ? 'rtl' : 'ltr';
 
-        return new Content(htmlString: '<div dir="'.$dir.'"><p>'.nl2br(e(self::text('identity::messages.registration_attempt_body'))).'</p></div>');
+        return new Content(htmlString: '<div dir="'.$dir.'"><p>'.nl2br(e(self::translate('identity::messages.registration_attempt_body'))).'</p></div>');
     }
 
-    private static function text(string $key): string
+    private static function translate(string $key): string
     {
         $text = __($key);
 

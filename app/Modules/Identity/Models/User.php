@@ -7,6 +7,7 @@ namespace App\Modules\Identity\Models;
 use App\Modules\Identity\Database\Factories\UserFactory;
 use App\Modules\Identity\Enums\UserStatus;
 use App\Shared\Contracts\HasPreferredLocale;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,7 +15,6 @@ use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
@@ -25,16 +25,16 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $id
  * @property string|null $name
  * @property string|null $phone
- * @property Carbon|null $phone_verified_at
+ * @property CarbonImmutable|null $phone_verified_at
  * @property string|null $email
- * @property Carbon|null $email_verified_at
+ * @property CarbonImmutable|null $email_verified_at
  * @property string|null $password
  * @property string $preferred_locale
  * @property UserStatus $status
  * @property string $security_stamp
  * @property string|null $previous_phone_hash
- * @property Carbon|null $last_active_at
- * @property Carbon $created_at
+ * @property CarbonImmutable|null $last_active_at
+ * @property CarbonImmutable $created_at
  */
 final class User extends Authenticatable implements HasPreferredLocale
 {

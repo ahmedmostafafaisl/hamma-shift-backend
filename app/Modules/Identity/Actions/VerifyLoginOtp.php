@@ -98,7 +98,7 @@ final readonly class VerifyLoginOtp
 
         return $user->email === null
             && $user->status !== UserStatus::Disabled
-            && ($user->last_active_at ?? $user->created_at)?->lt(now()->subDays($days)) === true;
+            && ($user->last_active_at ?? $user->created_at)->lt(now()->subDays($days));
     }
 
     /** Releases the phone from the old account and disables it; its sessions end. */

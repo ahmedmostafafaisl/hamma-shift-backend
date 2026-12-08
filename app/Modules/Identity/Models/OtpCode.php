@@ -6,10 +6,10 @@ namespace App\Modules\Identity\Models;
 
 use App\Modules\Identity\Enums\OtpChannel;
 use App\Modules\Identity\Enums\OtpPurpose;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 
 /**
  * A one-time code. Neither the destination nor the code is stored in clear text (ADR-003).
@@ -21,8 +21,8 @@ use Illuminate\Support\Carbon;
  * @property string $code_hash
  * @property string|null $user_id
  * @property int $attempts
- * @property Carbon $expires_at
- * @property Carbon|null $consumed_at
+ * @property CarbonImmutable $expires_at
+ * @property CarbonImmutable|null $consumed_at
  */
 final class OtpCode extends Model
 {

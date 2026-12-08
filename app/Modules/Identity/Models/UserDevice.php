@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Identity\Models;
 
 use App\Modules\Identity\Enums\DevicePlatform;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
  * One signed-in phone (ADR-003). Deleting its Sanctum token deletes this row (FK cascade).
@@ -21,7 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $name
  * @property string|null $app_version
  * @property string|null $push_token
- * @property Carbon|null $last_used_at
+ * @property CarbonImmutable|null $last_used_at
  */
 final class UserDevice extends Model
 {

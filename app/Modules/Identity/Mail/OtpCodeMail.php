@@ -20,19 +20,19 @@ final class OtpCodeMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: self::text("identity::messages.otp_mail_subject.{$this->purpose->value}"));
+        return new Envelope(subject: self::translate("identity::messages.otp_mail_subject.{$this->purpose->value}"));
     }
 
     public function content(): Content
     {
-        $body = self::text('identity::messages.otp_mail_body', ['code' => $this->code, 'minutes' => $this->minutes]);
+        $body = self::translate('identity::messages.otp_mail_body', ['code' => $this->code, 'minutes' => $this->minutes]);
         $dir = app()->getLocale() === 'ar' ? 'rtl' : 'ltr';
 
         return new Content(htmlString: '<div dir="'.$dir.'"><p>'.nl2br(e($body)).'</p></div>');
     }
 
     /** @param  array<string, string|int>  $replace */
-    private static function text(string $key, array $replace = []): string
+    private static function translate(string $key, array $replace = []): string
     {
         $text = __($key, $replace);
 

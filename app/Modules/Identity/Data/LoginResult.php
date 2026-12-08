@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Identity\Data;
 
 use App\Modules\Identity\Models\User;
-use Illuminate\Support\Carbon;
+use Carbon\CarbonInterface;
 
 /** Outcome of a successful sign-in. Token fields are null for website (session) sign-ins. */
 final readonly class LoginResult
@@ -14,6 +14,6 @@ final readonly class LoginResult
         public User $user,
         public bool $isNewUser,
         public ?string $token = null,
-        public ?Carbon $expiresAt = null,
+        public ?CarbonInterface $expiresAt = null,
     ) {}
 }
