@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Identity;
+
+use App\Modules\Identity\Services\OtpSettings;
+use App\Shared\Providers\ModuleServiceProvider;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * M1 Identity: accounts, sign-in (OTP, email + password), devices and consents (ADR-003, ADR-004).
+ * API contract: docs/api/identity.md.
+ */
+final class IdentityServiceProvider extends ModuleServiceProvider
+{
+    protected function moduleName(): string
+    {
+        return 'Identity';
+    }
+
+    public function register(): void
+    {
+        $this->app->singleton(OtpSettings::class);
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        // C-19: the test OTP flag is ignored in production; still warn (at most once a day).
+        if ($this->app->isProduction() && config('otp.test_mode') === true) {
+            if (Cache::add('identity:test-otp-warning', true, now()->addDay())) {
+                Log::channel('security')->warning('OTP_TEST_MODE is enabled in production; it is ignored. Switch it off.');
+            }
+        }
+    }
+}

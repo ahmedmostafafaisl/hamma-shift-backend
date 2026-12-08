@@ -21,6 +21,7 @@ final class ProductionConfigCheck
         'queue.default' => ['sync', 'null'],
         'cache.default' => ['array', 'null'],
         'session.driver' => ['array'],
+        'services.sms.driver' => ['log'],
     ];
 
     public function __construct(
