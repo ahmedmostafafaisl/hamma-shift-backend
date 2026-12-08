@@ -109,7 +109,9 @@ jobs:
         run: vendor/bin/pest
 
       - name: Export OpenAPI spec (Scramble)
-        run: php artisan scramble:export --path=build/openapi.json
+        run: |
+          mkdir -p build
+          php artisan scramble:export --path=build/openapi.json
 
       - name: Upload OpenAPI spec
         uses: actions/upload-artifact@v4

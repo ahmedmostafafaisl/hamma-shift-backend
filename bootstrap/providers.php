@@ -8,6 +8,6 @@ use App\Shared\Providers\ModulesServiceProvider;
 
 return [
     AppServiceProvider::class,
-    HorizonServiceProvider::class,       // created by `php artisan horizon:install`
-    ModulesServiceProvider::class,       // ADR-001 module loader; keep it last
+    HorizonServiceProvider::class,
+    ModulesServiceProvider::class,
 ];

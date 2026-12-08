@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use App\Modules\System\SystemServiceProvider;
 
 /*
  * ADR-001: modules are registered explicitly, in build order (Step 1, module dependencies).
@@ -9,6 +10,6 @@ declare(strict_types=1);
 
 return [
     'providers' => [
-        App\Modules\System\SystemServiceProvider::class,
+        SystemServiceProvider::class,
     ],
 ];
