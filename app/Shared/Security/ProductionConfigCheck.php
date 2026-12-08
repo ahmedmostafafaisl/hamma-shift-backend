@@ -26,8 +26,7 @@ final class ProductionConfigCheck
     public function __construct(
         private readonly Config $config,
         private readonly string $environment,
-    ) {
-    }
+    ) {}
 
     public function appliesTo(): bool
     {

@@ -7,7 +7,15 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
+use Laravel\Pulse\Pulse;
+use Laravel\Sanctum\Sanctum;
+use Laravel\Scout\Searchable;
+use MatanYadaev\EloquentSpatial\Objects\Point;
+use PragmaRX\Google2FA\Google2FA;
+use Spatie\MediaLibrary\HasMedia;
 use Spatie\Permission\Models\Role;
+use Spatie\QueryBuilder\QueryBuilder;
+use Spatie\Translatable\HasTranslations;
 
 /*
  * ADR-011 follow-up: dependency resolution passed in Step 3.0a; these tests prove each
@@ -34,7 +42,7 @@ it('has the expected tables from published package migrations', function (string
 ]);
 
 it('loads laravel/sanctum', function () {
-    expect(class_exists(Laravel\Sanctum\Sanctum::class))->toBeTrue()
+    expect(class_exists(Sanctum::class))->toBeTrue()
         ->and(config('sanctum'))->toBeArray();
 });
 
@@ -43,12 +51,12 @@ it('loads laravel/horizon and registers its command', function () {
 });
 
 it('loads laravel/scout with the database engine', function () {
-    expect(trait_exists(Laravel\Scout\Searchable::class))->toBeTrue()
+    expect(trait_exists(Searchable::class))->toBeTrue()
         ->and(config('scout.driver'))->toBe('database');
 });
 
 it('loads laravel/pulse', function () {
-    expect(class_exists(Laravel\Pulse\Pulse::class))->toBeTrue();
+    expect(class_exists(Pulse::class))->toBeTrue();
 });
 
 it('creates a role with spatie/laravel-permission', function () {
@@ -58,14 +66,14 @@ it('creates a role with spatie/laravel-permission', function () {
 });
 
 it('loads spatie/laravel-translatable, query-builder, medialibrary and activitylog', function () {
-    expect(trait_exists(Spatie\Translatable\HasTranslations::class))->toBeTrue()
-        ->and(class_exists(Spatie\QueryBuilder\QueryBuilder::class))->toBeTrue()
-        ->and(interface_exists(Spatie\MediaLibrary\HasMedia::class))->toBeTrue()
+    expect(trait_exists(HasTranslations::class))->toBeTrue()
+        ->and(class_exists(QueryBuilder::class))->toBeTrue()
+        ->and(interface_exists(HasMedia::class))->toBeTrue()
         ->and(function_exists('activity'))->toBeTrue();
 });
 
 it('loads matanyadaev/laravel-eloquent-spatial', function () {
-    expect(class_exists(MatanYadaev\EloquentSpatial\Objects\Point::class))->toBeTrue();
+    expect(class_exists(Point::class))->toBeTrue();
 });
 
 it('validates Saudi phone numbers with propaganistas/laravel-phone', function (string $phone, bool $valid) {
@@ -78,7 +86,7 @@ it('validates Saudi phone numbers with propaganistas/laravel-phone', function (s
 ]);
 
 it('generates TOTP secrets with pragmarx/google2fa', function () {
-    $secret = (new PragmaRX\Google2FA\Google2FA())->generateSecretKey();
+    $secret = (new Google2FA)->generateSecretKey();
 
     expect(strlen($secret))->toBeGreaterThanOrEqual(16);
 });
