@@ -38,3 +38,13 @@ arch('module service providers extend the shared base provider')
 arch('no raw DB facade in HTTP layer')
     ->expect('App\Modules\System\Http')
     ->not->toUse('Illuminate\Support\Facades\DB');
+
+arch('shared exceptions are client-facing ApiExceptions')
+    ->expect('App\Shared\Exceptions')
+    ->classes()
+    ->toExtend('App\Shared\Exceptions\ApiException')
+    ->ignoring('App\Shared\Exceptions\ApiException');
+
+arch('shared middleware and services are final')
+    ->expect(['App\Shared\Http\Middleware', 'App\Shared\Outbox\Outbox', 'App\Shared\Outbox\OutboxDispatcher', 'App\Shared\Http\ApiExceptionRenderer'])
+    ->toBeFinal();

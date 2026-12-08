@@ -14,6 +14,14 @@ Project: Hamma Shift backend API (Laravel 13, PHP 8.4, MySQL 8.4, Redis 7). Read
 - Authentication (ADR-003): the universal test OTP must never work in production; never return or log OTPs, passwords, tokens or health fields.
 - No new Composer package without an approved ADR.
 
+## Shared kernel (use it, don't rebuild it)
+
+- Client-facing errors: extend `App\Shared\Exceptions\ApiException`; add the message to the module's `Lang/{ar,en}/errors.php`.
+- Idempotent writes (SOS, diary, activity sync): `->middleware(['auth:sanctum', 'idempotent:{scope}'])`. Responses stored by it must not contain health data.
+- Critical events: `App\Shared\Outbox\Outbox::record()` inside the same `DB::transaction` as the data; consumers extend `App\Shared\Outbox\OutboxJob`.
+- Queue names: `App\Shared\Queue\Queues` (`critical` is for SOS-level work only).
+- Never log phone numbers, emails, tokens, OTPs or health fields in a log message string; pass IDs.
+
 ## Before you finish
 
 Run `composer check` (Pint, Larastan, Pest on MySQL). Tests never use SQLite. Add or update tests for every behaviour you change: success, validation, 401/403/404, ownership.
