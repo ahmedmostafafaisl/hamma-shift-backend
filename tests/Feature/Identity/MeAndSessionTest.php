@@ -23,7 +23,7 @@ function deviceToken(User $user, string $deviceId = 'device-0001-abcdef'): strin
 
 function asBearer(string $token, array $headers = []): array
 {
-    test()->app['auth']->forgetGuards();
+    app('auth')->forgetGuards();
 
     return ['Authorization' => "Bearer {$token}"] + $headers;
 }
