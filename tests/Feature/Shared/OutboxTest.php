@@ -6,6 +6,7 @@ use App\Shared\Outbox\Outbox;
 use App\Shared\Outbox\OutboxDispatcher;
 use App\Shared\Outbox\OutboxMessage;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +30,8 @@ beforeEach(function () {
 function queueIsDown(): void
 {
     app()->forgetInstance(OutboxDispatcher::class);
-    $bus = Mockery::mock(Dispatcher::class);
+    // QueueingDispatcher (not just Dispatcher), because Bus::fake() later wraps whatever is bound.
+    $bus = Mockery::mock(QueueingDispatcher::class);
     $bus->shouldReceive('dispatch')->andThrow(new RuntimeException('Redis is down'));
     app()->instance(Dispatcher::class, $bus);
 }
