@@ -46,6 +46,9 @@ final class User extends Authenticatable implements HasPreferredLocale
 
     protected $guarded = ['id'];
 
+    /** No "remember me" cookie (ADR-003: no remembered devices), so no remember_token column. */
+    protected $rememberTokenName = '';
+
     protected $hidden = ['password', 'security_stamp', 'previous_phone_hash', 'two_factor_secret', 'two_factor_recovery_codes'];
 
     protected static function booted(): void

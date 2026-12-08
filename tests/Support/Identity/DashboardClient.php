@@ -8,7 +8,7 @@ use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
- * Sends first-party (stateful) requests like the React dashboard and carries the session
+ * Sends first-party (stateful) requests like the React website or dashboard and carries the session
  * cookie from one request to the next, as a browser would.
  */
 final class DashboardClient
