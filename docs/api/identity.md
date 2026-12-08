@@ -1,6 +1,6 @@
 # Identity module (M1) — API design for review
 
-**Status:** draft for review (ADR-010 design-first). No code is written until this page is approved by the API owner and reviewed by the Flutter developer.
+**Status:** approved by the API owner on 9 Dec 2026 (decisions D1–D8 as proposed). Flutter review welcome; changes it requests are applied before 3.3a is merged.
 **Decisions it implements:** ADR-003 (authentication), ADR-004 (authorization), ADR-005 (API conventions), ADR-006 (localisation), ADR-007 (consent, deletion), C-18, C-19, C-22.
 
 All paths below are relative to `/api/v1/app` (website + Flutter) or `/api/v1/admin` (dashboard). All errors use the shared envelope `{"error": {code, message, details, request_id}}`; codes listed per endpoint are in addition to `VALIDATION_FAILED`, `RATE_LIMITED`, `SERVER_ERROR`.
