@@ -1,0 +1,10 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    # Start at level 6 for the skeleton; raise to 8 once the Shared kernel is in place (Step 3.2).
+    level: 6
+    paths:
+        - app
+        - config
+        - routes

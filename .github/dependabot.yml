@@ -1,0 +1,27 @@
+# ADR-011: automated dependency updates, reviewed through pull requests and CI.
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+      day: sunday
+      time: "06:00"
+      timezone: Asia/Riyadh
+    open-pull-requests-limit: 5
+    groups:
+      laravel:
+        patterns: ["laravel/*"]
+      spatie:
+        patterns: ["spatie/*"]
+      dev-tools:
+        dependency-type: development
+    labels: [dependencies]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: sunday
+      timezone: Asia/Riyadh
+    labels: [dependencies, ci]
