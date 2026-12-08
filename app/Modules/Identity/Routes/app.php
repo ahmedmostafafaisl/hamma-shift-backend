@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\Identity\Http\Controllers\App\DeviceController;
+use App\Modules\Identity\Http\Controllers\App\EmailAuthController;
+use App\Modules\Identity\Http\Controllers\App\MeController;
+use App\Modules\Identity\Http\Controllers\App\OtpLoginController;
+use App\Modules\Identity\Http\Controllers\App\PasswordResetController;
+use App\Modules\Identity\Http\Controllers\App\SessionController;
+use Illuminate\Support\Facades\Route;
+
+// /api/v1/app/... — docs/api/identity.md §3. OTP and password limits are enforced in the actions.
+
+Route::prefix('auth')->name('identity.auth.')->group(function (): void {
+    Route::post('otp/request', [OtpLoginController::class, 'request'])->name('otp.request');
+    Route::post('otp/verify', [OtpLoginController::class, 'verify'])->name('otp.verify');
+
+    Route::post('register', [EmailAuthController::class, 'register'])->name('register');
+    Route::post('email/verify', [EmailAuthController::class, 'verify'])->name('email.verify');
+    Route::post('email/resend', [EmailAuthController::class, 'resend'])->name('email.resend');
+    Route::post('login', [EmailAuthController::class, 'login'])->name('login');
+
+    Route::post('password/forgot', [PasswordResetController::class, 'forgot'])->name('password.forgot');
+    Route::post('password/reset', [PasswordResetController::class, 'reset'])->name('password.reset');
+
+    Route::middleware('auth:sanctum')->group(function (): void {
+        Route::post('logout', [SessionController::class, 'logout'])->name('logout');
+        Route::post('logout-all', [SessionController::class, 'logoutAll'])->name('logout-all');
+    });
+});
+
+Route::middleware('auth:sanctum')->prefix('me')->name('identity.me.')->group(function (): void {
+    Route::get('/', [MeController::class, 'show'])->name('show');
+    Route::patch('/', [MeController::class, 'update'])->name('update');
+    Route::get('devices', [DeviceController::class, 'index'])->name('devices.index');
+    Route::delete('devices/{device}', [DeviceController::class, 'destroy'])->name('devices.destroy');
+});

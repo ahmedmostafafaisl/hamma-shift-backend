@@ -37,4 +37,10 @@ return [
         ],
     ],
 
+    // ADR-008: SMS adapter. "log" is for local development only and refused in production;
+    // the real vendor (decision D5) is added as another driver.
+    'sms' => [
+        'driver' => env('SMS_DRIVER', 'log'),
+    ],
+
 ];

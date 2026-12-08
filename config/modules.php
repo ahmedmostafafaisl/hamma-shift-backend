@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use App\Modules\Identity\IdentityServiceProvider;
 use App\Modules\System\SystemServiceProvider;
 
 /*
@@ -11,5 +12,6 @@ use App\Modules\System\SystemServiceProvider;
 return [
     'providers' => [
         SystemServiceProvider::class,
+        IdentityServiceProvider::class,     // M1
     ],
 ];

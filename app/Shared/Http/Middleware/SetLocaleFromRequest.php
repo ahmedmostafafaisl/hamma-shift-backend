@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace App\Shared\Http\Middleware;
 
+use App\Shared\Contracts\HasPreferredLocale;
 use Closure;
 use Illuminate\Http\Request;
+use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * ADR-006: locale for /api/* requests comes from Accept-Language, limited to the
- * launch languages, falling back to Arabic.
+ * ADR-006: locale for /api/* requests, limited to the launch languages:
+ *   1. Accept-Language, when sent;
+ *   2. otherwise the preferred language of the user owning the bearer token (Flutter);
+ *   3. otherwise Arabic.
  *
- * Step 3.3 (Identity) adds the signed-in user's preferred_locale between the header
- * and the default.
+ * The token is only used to read a language; authentication still happens in auth:sanctum.
  */
 final class SetLocaleFromRequest
 {
@@ -27,8 +30,10 @@ final class SetLocaleFromRequest
             return $next($request);
         }
 
-        // Symfony returns the best supported match, or the first supported locale when nothing matches.
-        $locale = $request->getPreferredLanguage(self::SUPPORTED) ?? self::SUPPORTED[0];
+        $locale = blank($request->header('Accept-Language'))
+            ? $this->tokenOwnerLocale($request) ?? self::SUPPORTED[0]
+            // Symfony returns the best supported match, or the first supported locale when nothing matches.
+            : $request->getPreferredLanguage(self::SUPPORTED) ?? self::SUPPORTED[0];
 
         app()->setLocale($locale);
 
@@ -37,5 +42,19 @@ final class SetLocaleFromRequest
         $response->setVary('Accept-Language', false);
 
         return $response;
+    }
+
+    private function tokenOwnerLocale(Request $request): ?string
+    {
+        $bearer = $request->bearerToken();
+
+        if ($bearer === null || $bearer === '') {
+            return null;
+        }
+
+        $owner = PersonalAccessToken::findToken($bearer)?->tokenable;
+        $locale = $owner instanceof HasPreferredLocale ? $owner->preferredLocale() : null;
+
+        return in_array($locale, self::SUPPORTED, true) ? $locale : null;
     }
 }

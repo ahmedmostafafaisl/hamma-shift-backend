@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Identity module settings (ADR-003, ADR-007). Periods marked "legal" are pending legal review.
+ */
+
+return [
+    // Flutter device tokens (ADR-003).
+    'token_ttl_days' => (int) env('IDENTITY_TOKEN_TTL_DAYS', 90),
+
+    // Recycled phone numbers: a phone-only account inactive this long is retired on the next OTP
+    // sign-in with that phone, which starts a fresh account (ADR-003, decision D4). Legal.
+    'recycled_phone_days' => (int) env('IDENTITY_RECYCLED_PHONE_DAYS', 180),
+
+    // Email sign-ups never verified are pruned after this many days (ADR-003). Legal.
+    'unverified_account_days' => (int) env('IDENTITY_UNVERIFIED_ACCOUNT_DAYS', 7),
+
+    // Version of the terms and privacy notice users accept at sign-up (ADR-007).
+    'terms_version' => env('IDENTITY_TERMS_VERSION', '2026-12-01'),
+
+    // Password sign-in attempts per email and IP per minute.
+    'login_max_attempts_per_minute' => 5,
+];

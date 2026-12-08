@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Modules\Identity\Http\Middleware\EnsureSessionStampIsCurrent;
+use App\Modules\Identity\Http\Middleware\TouchLastActive;
 use App\Shared\Http\ApiExceptionRenderer;
 use App\Shared\Http\Middleware\AssignRequestId;
 use App\Shared\Http\Middleware\EnsureIdempotency;
@@ -9,6 +11,7 @@ use App\Shared\Http\Middleware\ForceJsonResponse;
 use App\Shared\Http\Middleware\SetLocaleFromRequest;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 
@@ -27,6 +30,12 @@ return Application::configure(basePath: dirname(__DIR__))
             ForceJsonResponse::class,
             SetLocaleFromRequest::class,
         ]);
+
+        // ADR-003 decision D1: first-party website requests use Sanctum cookie sessions.
+        $middleware->statefulApi();
+        $middleware->appendToGroup('api', [EnsureSessionStampIsCurrent::class, TouchLastActive::class]);
+        // A website session whose security stamp changed must be dropped before authentication.
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: EnsureSessionStampIsCurrent::class);
 
         // ADR-005: Route::post(...)->middleware('idempotent:sos')
         $middleware->alias([

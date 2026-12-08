@@ -27,17 +27,26 @@ arch('modules never use vendor integrations directly, only contracts')
     ->not->toUse('App\Integrations');
 
 arch('controllers are final, invokable or thin classes with a Controller suffix')
-    ->expect('App\Modules\System\Http\Controllers')
+    ->expect(['App\Modules\System\Http\Controllers', 'App\Modules\Identity\Http\Controllers'])
     ->toBeFinal()
     ->toHaveSuffix('Controller');
 
 arch('module service providers extend the shared base provider')
-    ->expect('App\Modules\System\SystemServiceProvider')
+    ->expect(['App\Modules\System\SystemServiceProvider', 'App\Modules\Identity\IdentityServiceProvider'])
     ->toExtend('App\Shared\Providers\ModuleServiceProvider');
 
 arch('no raw DB facade in HTTP layer')
-    ->expect('App\Modules\System\Http')
+    ->expect(['App\Modules\System\Http', 'App\Modules\Identity\Http'])
     ->not->toUse('Illuminate\Support\Facades\DB');
+
+arch('identity errors are client-facing ApiExceptions')
+    ->expect('App\Modules\Identity\Exceptions')
+    ->classes()
+    ->toExtend('App\Shared\Exceptions\ApiException');
+
+arch('identity controllers do not touch models directly except through relations')
+    ->expect('App\Modules\Identity\Http\Controllers')
+    ->not->toUse(['App\Modules\Identity\Models\OtpCode', 'App\Modules\Identity\Models\Consent']);
 
 arch('shared exceptions are client-facing ApiExceptions')
     ->expect('App\Shared\Exceptions')
