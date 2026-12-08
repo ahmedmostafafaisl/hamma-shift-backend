@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Smoke;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Schema;
 use MatanYadaev\EloquentSpatial\Objects\Point;
-use MatanYadaev\EloquentSpatial\Traits\HasSpatial;
+use Tests\Support\Models\SpatialProbe;
 
 /*
  * Runtime checks of the infrastructure ADR-002 depends on.
@@ -34,26 +33,8 @@ it('reaches Redis', function () {
     expect(Redis::connection()->ping())->toBeTruthy();
 });
 
-/**
- * Risk "spatial package axis order" (ADR-002): the prototype used raw SQL only.
- * This proves laravel-eloquent-spatial stores latitude and longitude the right way round.
- */
-final class SpatialProbe extends Model
-{
-    use HasSpatial;
-
-    public $timestamps = false;
-
-    protected $table = 'smoke_spatial_probe';
-
-    protected $guarded = [];
-
-    protected function casts(): array
-    {
-        return ['location' => Point::class];
-    }
-}
-
+// Risk "spatial package axis order" (ADR-002): the prototype used raw SQL only.
+// This proves laravel-eloquent-spatial stores latitude and longitude the right way round.
 it('stores SRID 4326 points with the correct axis order through the spatial package', function () {
     Schema::dropIfExists('smoke_spatial_probe');
     Schema::create('smoke_spatial_probe', function (Blueprint $table) {
