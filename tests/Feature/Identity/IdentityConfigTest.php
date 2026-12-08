@@ -8,7 +8,9 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Services\OtpSettings;
 use App\Modules\Identity\Services\TestOtp;
 use App\Shared\Security\ProductionConfigCheck;
+use Illuminate\Config\Repository;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Spatie\Permission\Models\Role;
@@ -50,7 +52,7 @@ it('binds the log SMS sender outside production', function () {
 });
 
 it('flags the log SMS driver in the production release gate', function () {
-    $config = new Illuminate\Config\Repository(['app' => ['key' => 'x'], 'services' => ['sms' => ['driver' => 'log']]]);
+    $config = new Repository(['app' => ['key' => 'x'], 'services' => ['sms' => ['driver' => 'log']]]);
 
     expect((new ProductionConfigCheck($config, 'production'))->problems())
         ->toContain('services.sms.driver uses the "log" driver, which is not allowed in production.');
@@ -63,7 +65,7 @@ it('seeds the Phase 1 roles', function () {
 
 it('refuses a user with neither phone nor email unless disabled', function () {
     expect(fn () => User::factory()->create(['phone' => null, 'email' => null]))
-        ->toThrow(Illuminate\Database\QueryException::class);
+        ->toThrow(QueryException::class);
 
     expect(User::factory()->disabled()->create(['phone' => null, 'email' => null])->exists)->toBeTrue();
 });

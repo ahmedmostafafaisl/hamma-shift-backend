@@ -9,9 +9,9 @@ use App\Shared\Http\Middleware\AssignRequestId;
 use App\Shared\Http\Middleware\EnsureIdempotency;
 use App\Shared\Http\Middleware\ForceJsonResponse;
 use App\Shared\Http\Middleware\SetLocaleFromRequest;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
-use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 

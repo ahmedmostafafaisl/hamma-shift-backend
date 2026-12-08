@@ -10,6 +10,7 @@ use App\Modules\Identity\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
 
 uses(RefreshDatabase::class);
 
@@ -18,7 +19,7 @@ beforeEach(function () {
     Mail::fake();
 });
 
-function registerEmail(array $overrides = []): Illuminate\Testing\TestResponse
+function registerEmail(array $overrides = []): TestResponse
 {
     return test()->postJson('/api/v1/app/auth/register', $overrides + [
         'name' => 'أحمد',
@@ -99,7 +100,7 @@ it('resends a code only to pending sign-ups, with the same answer for others', f
     Queue::assertPushed(SendOtpCode::class);
 });
 
-function login(string $email, string $password = 'Password123'): Illuminate\Testing\TestResponse
+function login(string $email, string $password = 'Password123'): TestResponse
 {
     return test()->postJson('/api/v1/app/auth/login', ['email' => $email, 'password' => $password, 'device' => testDevice()]);
 }

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Modules\Identity\Jobs\SendOtpCode;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 /*
@@ -24,7 +26,7 @@ function testDevice(string $id = 'device-0001-abcdef'): array
 /** The plain code of the last queued OTP delivery (needs Queue::fake()). */
 function lastOtpCode(): string
 {
-    $job = Illuminate\Support\Facades\Queue::pushed(App\Modules\Identity\Jobs\SendOtpCode::class)->last();
+    $job = Queue::pushed(SendOtpCode::class)->last();
 
     expect($job)->not->toBeNull('No OTP delivery was queued.');
 

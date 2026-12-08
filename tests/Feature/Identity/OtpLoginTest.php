@@ -12,17 +12,18 @@ use App\Modules\Identity\Models\UserDevice;
 use App\Shared\Queue\Queues;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
 
 uses(RefreshDatabase::class);
 
 beforeEach(fn () => Queue::fake());
 
-function requestOtp(string $phone = '+966501234567'): Illuminate\Testing\TestResponse
+function requestOtp(string $phone = '+966501234567'): TestResponse
 {
     return test()->postJson('/api/v1/app/auth/otp/request', ['phone' => $phone]);
 }
 
-function verifyOtp(array $body): Illuminate\Testing\TestResponse
+function verifyOtp(array $body): TestResponse
 {
     return test()->postJson('/api/v1/app/auth/otp/verify', $body + ['phone' => '+966501234567', 'device' => testDevice()]);
 }
