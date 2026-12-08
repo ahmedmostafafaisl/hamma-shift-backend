@@ -12,7 +12,7 @@ set -euo pipefail
 [ -f artisan ] || { echo "Run this from the project root."; exit 1; }
 step() { printf '\n== %s ==\n' "$*"; }
 
-step "1/7 .env from .env.example (old one kept as .env.backup-step31)"
+step "1/7 .env from .env.example (old one kept as .env.backup-step31, never committed)"
 if ! grep -q '^DB_CONNECTION=mysql' .env 2>/dev/null; then
   [ -f .env ] && cp .env .env.backup-step31
   cp .env.example .env
