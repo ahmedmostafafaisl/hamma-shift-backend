@@ -35,6 +35,9 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $previous_phone_hash
  * @property CarbonImmutable|null $last_active_at
  * @property CarbonImmutable $created_at
+ * @property string|null $two_factor_secret
+ * @property list<string>|null $two_factor_recovery_codes
+ * @property CarbonImmutable|null $two_factor_confirmed_at
  */
 final class User extends Authenticatable implements HasPreferredLocale
 {
@@ -55,6 +58,19 @@ final class User extends Authenticatable implements HasPreferredLocale
     public function preferredLocale(): string
     {
         return $this->preferred_locale;
+    }
+
+    /** Staff roles (ADR-004). Every app user has the "user" role only. */
+    public const STAFF_ROLES = ['content_editor', 'nutrition_reviewer', 'health_operator', 'admin', 'super_admin'];
+
+    public function isStaff(): bool
+    {
+        return $this->hasAnyRole(self::STAFF_ROLES);
+    }
+
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_confirmed_at !== null;
     }
 
     public function hasVerifiedEmail(): bool

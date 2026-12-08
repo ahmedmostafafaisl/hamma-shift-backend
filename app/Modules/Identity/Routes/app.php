@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Modules\Identity\Http\Controllers\App\ConfirmController;
+use App\Modules\Identity\Http\Controllers\App\ContactController;
 use App\Modules\Identity\Http\Controllers\App\DeviceController;
 use App\Modules\Identity\Http\Controllers\App\EmailAuthController;
 use App\Modules\Identity\Http\Controllers\App\MeController;
 use App\Modules\Identity\Http\Controllers\App\OtpLoginController;
+use App\Modules\Identity\Http\Controllers\App\PasswordController;
 use App\Modules\Identity\Http\Controllers\App\PasswordResetController;
 use App\Modules\Identity\Http\Controllers\App\SessionController;
 use Illuminate\Support\Facades\Route;
@@ -35,4 +38,16 @@ Route::middleware('auth:sanctum')->prefix('me')->name('identity.me.')->group(fun
     Route::patch('/', [MeController::class, 'update'])->name('update');
     Route::get('devices', [DeviceController::class, 'index'])->name('devices.index');
     Route::delete('devices/{device}', [DeviceController::class, 'destroy'])->name('devices.destroy');
+
+    // Step 3.3b: recent authentication (D3), contact changes and password (ADR-003).
+    Route::post('confirm', [ConfirmController::class, 'confirm'])->name('confirm');
+    Route::post('confirm/otp', [ConfirmController::class, 'requestOtp'])->name('confirm.otp');
+
+    foreach (['phone', 'email'] as $contact) {
+        Route::post($contact, [ContactController::class, 'request'])->defaults('contact', $contact)->name("{$contact}.request");
+        Route::post("{$contact}/verify", [ContactController::class, 'verify'])->defaults('contact', $contact)->name("{$contact}.verify");
+        Route::delete($contact, [ContactController::class, 'destroy'])->defaults('contact', $contact)->name("{$contact}.destroy");
+    }
+
+    Route::put('password', [PasswordController::class, 'update'])->name('password.update');
 });

@@ -57,3 +57,7 @@ arch('shared exceptions are client-facing ApiExceptions')
 arch('shared middleware and services are final')
     ->expect(['App\Shared\Http\Middleware', 'App\Shared\Outbox\Outbox', 'App\Shared\Outbox\OutboxDispatcher', 'App\Shared\Http\ApiExceptionRenderer'])
     ->toBeFinal();
+
+arch('policies are final')
+    ->expect('App\Modules\Identity\Policies')
+    ->toBeFinal();

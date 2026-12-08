@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Modules\Identity\Data\DeviceData;
 use App\Modules\Identity\Jobs\SendOtpCode;
+use App\Modules\Identity\Models\User;
+use App\Modules\Identity\Services\AuthenticationIssuer;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
@@ -31,4 +34,25 @@ function lastOtpCode(): string
     expect($job)->not->toBeNull('No OTP delivery was queued.');
 
     return $job->code;
+}
+
+/** Signs the user in on a device the way /auth/otp/verify does; returns the bearer token. */
+function deviceToken(User $user, string $deviceId = 'device-0001-abcdef'): string
+{
+    $result = app(AuthenticationIssuer::class)->issue($user, request(), DeviceData::fromArray(testDevice($deviceId)), false);
+
+    return (string) $result->token;
+}
+
+/**
+ * Bearer headers. Resets cached guards first: the test app is reused between requests.
+ *
+ * @param  array<string, string>  $headers
+ * @return array<string, string>
+ */
+function asBearer(string $token, array $headers = []): array
+{
+    app('auth')->forgetGuards();
+
+    return ['Authorization' => "Bearer {$token}"] + $headers;
 }

@@ -30,6 +30,7 @@ final class AuthenticationIssuer
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
         $request->session()->put(self::SESSION_STAMP_KEY, $user->security_stamp);
+        $request->session()->put(RecentAuthentication::SESSION_KEY, now()->getTimestamp());
 
         return new LoginResult($user, $isNewUser);
     }

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Modules\Identity\Data\DeviceData;
 use App\Modules\Identity\Http\Middleware\EnsureSessionStampIsCurrent;
 use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Models\UserDevice;
@@ -12,21 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 uses(RefreshDatabase::class);
-
-/** Signs the user in on a device the way /auth/otp/verify does; returns the bearer token. */
-function deviceToken(User $user, string $deviceId = 'device-0001-abcdef'): string
-{
-    $result = app(AuthenticationIssuer::class)->issue($user, request(), DeviceData::fromArray(testDevice($deviceId)), false);
-
-    return (string) $result->token;
-}
-
-function asBearer(string $token, array $headers = []): array
-{
-    app('auth')->forgetGuards();
-
-    return ['Authorization' => "Bearer {$token}"] + $headers;
-}
 
 it('requires authentication', function () {
     $this->getJson('/api/v1/app/me')->assertUnauthorized()->assertJsonPath('error.code', 'UNAUTHENTICATED');

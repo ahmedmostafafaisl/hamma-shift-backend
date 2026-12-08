@@ -13,4 +13,10 @@ return [
     'ACCOUNT_DISABLED' => 'This account is disabled. Please contact support.',
     'TERMS_NOT_ACCEPTED' => 'Please accept the terms of use and privacy policy to continue.',
     'EMAIL_REQUIRED_FOR_PASSWORD' => 'Add and verify an email address before setting a password.',
+    'REAUTHENTICATION_REQUIRED' => 'Please confirm it is you before making this change.',
+    'CONTACT_UNAVAILABLE' => 'This phone number or email cannot be used. Please try another one.',
+    'LAST_VERIFIED_CONTACT' => 'You need at least one verified phone number or email. Add another one first.',
+    'TWO_FACTOR_REQUIRED' => 'Two-factor authentication is required to continue.',
+    'TWO_FACTOR_INVALID' => 'The authentication code is not correct.',
+    'TWO_FACTOR_ALREADY_ENABLED' => 'Two-factor authentication is already set up for this account.',
 ];
