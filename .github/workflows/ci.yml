@@ -48,7 +48,7 @@ jobs:
       PULSE_ENABLED: false
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # GitHub service containers cannot pass server flags, so MySQL is started by hand
       # with the settings ADR-002 requires (min token size 2).
