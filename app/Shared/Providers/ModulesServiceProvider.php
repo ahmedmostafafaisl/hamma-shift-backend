@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Shared\Providers;
 
-use App\Shared\Console\Commands\CheckProductionConfigCommand;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Registers the shared kernel's console commands and every module listed in config/modules.php.
+ * Registers every module listed in config/modules.php, in order (ADR-001).
  */
 final class ModulesServiceProvider extends ServiceProvider
 {
@@ -19,15 +18,6 @@ final class ModulesServiceProvider extends ServiceProvider
 
         foreach ($providers as $provider) {
             $this->app->register($provider);
-        }
-    }
-
-    public function boot(): void
-    {
-        if ($this->app->runningInConsole()) {
-            $this->commands([
-                CheckProductionConfigCommand::class,
-            ]);
         }
     }
 }

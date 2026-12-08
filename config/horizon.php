@@ -99,7 +99,10 @@ return [
     */
 
     'waits' => [
+        'redis:critical' => 5,      // ADR-008: SOS jobs waiting more than 5 s raise a Horizon alert
+        'redis:high' => 30,
         'redis:default' => 60,
+        'redis:low' => 300,
     ],
 
     /*
@@ -199,32 +202,65 @@ return [
     */
 
     'defaults' => [
-        'supervisor-1' => [
+        // ADR-008: SOS and other critical jobs get their own workers, never shared.
+        'supervisor-critical' => [
             'connection' => 'redis',
-            'queue' => ['default'],
-            'balance' => 'auto',
-            'autoScalingStrategy' => 'time',
+            'queue' => ['critical'],
+            'balance' => 'simple',
+            'minProcesses' => 1,
             'maxProcesses' => 1,
             'maxTime' => 0,
             'maxJobs' => 0,
             'memory' => 128,
-            'tries' => 1,
-            'timeout' => 60,
+            'tries' => 10,
+            'timeout' => 30,
+            'nice' => 0,
+        ],
+
+        // Everything else, highest priority first.
+        'supervisor-main' => [
+            'connection' => 'redis',
+            'queue' => ['high', 'default', 'low'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'minProcesses' => 1,
+            'maxProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 256,
+            'tries' => 3,
+            'timeout' => 120,
             'nice' => 0,
         ],
     ],
 
     'environments' => [
         'production' => [
-            'supervisor-1' => [
+            'supervisor-critical' => [
+                'minProcesses' => 2,
+                'maxProcesses' => 4,
+            ],
+            'supervisor-main' => [
                 'maxProcesses' => 10,
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],
         ],
 
+        'staging' => [
+            'supervisor-critical' => [
+                'maxProcesses' => 2,
+            ],
+            'supervisor-main' => [
+                'maxProcesses' => 3,
+            ],
+        ],
+
         'local' => [
-            'supervisor-1' => [
+            'supervisor-critical' => [
+                'maxProcesses' => 1,
+            ],
+            'supervisor-main' => [
                 'maxProcesses' => 3,
             ],
         ],

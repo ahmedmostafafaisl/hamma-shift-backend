@@ -2,9 +2,17 @@
 
 declare(strict_types=1);
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use App\Shared\Idempotency\IdempotencyKey;
+use App\Shared\Outbox\OutboxMessage;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// ADR-008: deliver outbox messages the after-commit fast path missed. Runs on one server only.
+Schedule::command('outbox:relay')
+    ->everyFiveSeconds()
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// ADR-005 / ADR-008: remove expired idempotency keys and old delivered outbox messages.
+Schedule::command('model:prune', ['--model' => [IdempotencyKey::class, OutboxMessage::class]])
+    ->hourly()
+    ->onOneServer();
