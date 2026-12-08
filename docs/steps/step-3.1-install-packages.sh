@@ -24,17 +24,33 @@ grep -q '^APP_KEY=base64' .env || php artisan key:generate --force
 
 step "3/7 Start Docker: PHP 8.4, MySQL 8.4 (min token 2), Redis 7"
 # Host ports only matter for tools on your machine; containers talk inside Docker.
-# If a local MySQL/Redis/web server already uses a default port, pick the alternative.
+# Stop this project's own containers first so their ports don't count as "in use".
+./vendor/bin/sail down --remove-orphans >/dev/null 2>&1 || true
 port_in_use() { (echo > "/dev/tcp/127.0.0.1/$1") >/dev/null 2>&1; }
-use_free_port() { # $1 = .env variable, $2 = default port, $3 = alternative port
-  if ! grep -q "^$1=" .env && port_in_use "$2"; then
-    echo "Port $2 is in use on this machine: setting $1=$3 in .env"
-    printf '%s=%s\n' "$1" "$3" >> .env
-  fi
+set_env() { # $1 = variable, $2 = value; replaces or appends the line in .env
+  grep -v "^$1=" .env > .env.tmp || true
+  printf '%s=%s\n' "$1" "$2" >> .env.tmp
+  mv .env.tmp .env
 }
-use_free_port APP_PORT 80 8080
-use_free_port FORWARD_DB_PORT 3306 3307
-use_free_port FORWARD_REDIS_PORT 6379 6380
+choose_port() { # $1 = .env variable, then candidate ports; keeps the current value if it is free
+  local var="$1"; shift
+  local current; current="$(grep -E "^$var=" .env | cut -d= -f2 || true)"
+  local p
+  for p in $current "$@"; do
+    if ! port_in_use "$p"; then
+      if [ "$p" != "$current" ]; then
+        echo "Using port $p for $var"
+        set_env "$var" "$p"
+      fi
+      return 0
+    fi
+  done
+  echo "No free port found for $var (tried: $current $*). Set $var in .env to a free port and re-run."
+  exit 1
+}
+choose_port APP_PORT 80 8080 8000 8081 8088 18080
+choose_port FORWARD_DB_PORT 3306 3307 3308 13306 33060
+choose_port FORWARD_REDIS_PORT 6379 6380 6381 16379
 ./vendor/bin/sail up -d --wait
 
 step "4/7 Production packages"
