@@ -152,7 +152,8 @@ final class EnsureIdempotency
 
     private function ttlHours(string $scope): int
     {
-        $scoped = config("idempotency.ttl_hours.scopes.{$scope}");
+        $scopes = config('idempotency.ttl_hours.scopes', []);   // whole map: a scope may contain dots
+        $scoped = is_array($scopes) ? ($scopes[$scope] ?? null) : null;
 
         return (int) (is_numeric($scoped) ? $scoped : config('idempotency.ttl_hours.default', 24));
     }

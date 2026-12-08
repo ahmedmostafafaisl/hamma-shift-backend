@@ -21,7 +21,9 @@ final class OutboxDispatcher
     /** @return class-string<OutboxJob> */
     public function handlerFor(string $type): string
     {
-        $handler = config("outbox.handlers.{$type}");
+        // Read the whole map: types contain dots ("sos.requested"), which config() would treat as nesting.
+        $handlers = config('outbox.handlers', []);
+        $handler = is_array($handlers) ? ($handlers[$type] ?? null) : null;
 
         if (! is_string($handler) || ! is_subclass_of($handler, OutboxJob::class)) {
             throw new LogicException("No outbox handler configured for [{$type}] in config/outbox.php.");

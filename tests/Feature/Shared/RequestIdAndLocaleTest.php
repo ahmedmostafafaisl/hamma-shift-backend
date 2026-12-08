@@ -35,14 +35,14 @@ describe('request ID (ADR-005)', function () {
 });
 
 describe('locale (ADR-006)', function () {
-    it('picks the locale from Accept-Language, falling back to Arabic', function (?string $header, string $expected) {
-        $headers = $header === null ? [] : ['Accept-Language' => $header];
-
-        $this->getJson('/api/v1/app/_test/context', $headers)
+    // Laravel's test client sends "en-us,en;q=0.5" unless told otherwise, so "no header" is sent as empty.
+    it('picks the locale from Accept-Language, falling back to Arabic', function (string $header, string $expected) {
+        $this->getJson('/api/v1/app/_test/context', ['Accept-Language' => $header])
             ->assertJsonPath('locale', $expected)
             ->assertHeader('Content-Language', $expected);
     })->with([
-        'no header' => [null, 'ar'],
+        'no header' => ['', 'ar'],
+        'Arabic' => ['ar', 'ar'],
         'English' => ['en', 'en'],
         'English with region and weights' => ['en-US,en;q=0.9', 'en'],
         'Arabic with region' => ['ar-SA', 'ar'],

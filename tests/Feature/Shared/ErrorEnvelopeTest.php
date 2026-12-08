@@ -90,7 +90,8 @@ it('renders module exceptions with their own code, status and details', function
 });
 
 it('writes messages in Arabic by default and English on request', function () {
-    $arabic = $this->getJson('/api/v1/app/does-not-exist');
+    // Laravel's test client sends an English Accept-Language unless told otherwise; empty = no preference.
+    $arabic = $this->getJson('/api/v1/app/does-not-exist', ['Accept-Language' => '']);
     $english = $this->getJson('/api/v1/app/does-not-exist', ['Accept-Language' => 'en']);
 
     expect($arabic->json('error.message'))->toBe(trans('errors.NOT_FOUND', [], 'ar'))
