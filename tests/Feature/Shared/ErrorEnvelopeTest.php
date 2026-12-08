@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Shared\Exceptions\ApiException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -10,6 +9,7 @@ use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
+use Tests\Support\Exceptions\TestCustomException;
 
 /*
  * ADR-005: every API error uses {"error": {code, message, details, request_id}}.
@@ -23,17 +23,7 @@ beforeEach(function () {
         Route::get('missing-model', fn () => throw new ModelNotFoundException);
         Route::get('throttled', fn () => throw new ThrottleRequestsException('Too Many Attempts.', null, ['Retry-After' => '30']));
         Route::get('crash', fn () => throw new RuntimeException('SELECT secret FROM users'));
-        Route::get('custom', fn () => throw new class(['seat' => 'A1']) extends ApiException {
-            public function errorCode(): string
-            {
-                return 'TEST_CUSTOM_CODE';
-            }
-
-            public function status(): int
-            {
-                return 409;
-            }
-        });
+        Route::get('custom', fn () => throw new TestCustomException(['seat' => 'A1']));
     });
 });
 
