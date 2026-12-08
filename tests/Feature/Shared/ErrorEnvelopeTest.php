@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Testing\TestResponse;
 
 /*
  * ADR-005: every API error uses {"error": {code, message, details, request_id}}.
@@ -22,8 +23,7 @@ beforeEach(function () {
         Route::get('missing-model', fn () => throw new ModelNotFoundException);
         Route::get('throttled', fn () => throw new ThrottleRequestsException('Too Many Attempts.', null, ['Retry-After' => '30']));
         Route::get('crash', fn () => throw new RuntimeException('SELECT secret FROM users'));
-        Route::get('custom', fn () => throw new class(['seat' => 'A1']) extends ApiException
-        {
+        Route::get('custom', fn () => throw new class(['seat' => 'A1']) extends ApiException {
             public function errorCode(): string
             {
                 return 'TEST_CUSTOM_CODE';
@@ -37,7 +37,7 @@ beforeEach(function () {
     });
 });
 
-function expectEnvelope(Illuminate\Testing\TestResponse $response, int $status, string $code): void
+function expectEnvelope(TestResponse $response, int $status, string $code): void
 {
     $response->assertStatus($status)
         ->assertJsonStructure(['error' => ['code', 'message', 'details', 'request_id']])
