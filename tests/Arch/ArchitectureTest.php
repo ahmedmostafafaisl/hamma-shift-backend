@@ -27,16 +27,16 @@ arch('modules never use vendor integrations directly, only contracts')
     ->not->toUse('App\Integrations');
 
 arch('controllers are final, invokable or thin classes with a Controller suffix')
-    ->expect(['App\Modules\System\Http\Controllers', 'App\Modules\Identity\Http\Controllers', 'App\Modules\HealthProfile\Http\Controllers', 'App\Modules\Geography\Http\Controllers', 'App\Modules\Outlets\Http\Controllers'])
+    ->expect(['App\Modules\System\Http\Controllers', 'App\Modules\Identity\Http\Controllers', 'App\Modules\HealthProfile\Http\Controllers', 'App\Modules\Geography\Http\Controllers', 'App\Modules\Outlets\Http\Controllers', 'App\Modules\Nutrition\Http\Controllers'])
     ->toBeFinal()
     ->toHaveSuffix('Controller');
 
 arch('module service providers extend the shared base provider')
-    ->expect(['App\Modules\System\SystemServiceProvider', 'App\Modules\Identity\IdentityServiceProvider', 'App\Modules\HealthProfile\HealthProfileServiceProvider', 'App\Modules\Geography\GeographyServiceProvider', 'App\Modules\Outlets\OutletsServiceProvider'])
+    ->expect(['App\Modules\System\SystemServiceProvider', 'App\Modules\Identity\IdentityServiceProvider', 'App\Modules\HealthProfile\HealthProfileServiceProvider', 'App\Modules\Geography\GeographyServiceProvider', 'App\Modules\Outlets\OutletsServiceProvider', 'App\Modules\Nutrition\NutritionServiceProvider'])
     ->toExtend('App\Shared\Providers\ModuleServiceProvider');
 
 arch('no raw DB facade in HTTP layer')
-    ->expect(['App\Modules\System\Http', 'App\Modules\Identity\Http', 'App\Modules\HealthProfile\Http', 'App\Modules\Geography\Http', 'App\Modules\Outlets\Http'])
+    ->expect(['App\Modules\System\Http', 'App\Modules\Identity\Http', 'App\Modules\HealthProfile\Http', 'App\Modules\Geography\Http', 'App\Modules\Outlets\Http', 'App\Modules\Nutrition\Http'])
     ->not->toUse('Illuminate\Support\Facades\DB');
 
 arch('identity errors are client-facing ApiExceptions')
@@ -79,3 +79,8 @@ arch('outlet errors are client-facing ApiExceptions')
 arch('modules other than Geography never touch geography models (ADR-001)')
     ->expect(['App\Modules\Outlets', 'App\Modules\HealthProfile', 'App\Modules\Identity'])
     ->not->toUse('App\Modules\Geography');
+
+arch('nutrition errors are client-facing ApiExceptions')
+    ->expect('App\Modules\Nutrition\Exceptions')
+    ->classes()
+    ->toExtend('App\Shared\Exceptions\ApiException');

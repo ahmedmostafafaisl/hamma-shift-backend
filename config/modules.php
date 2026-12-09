@@ -4,6 +4,7 @@ declare(strict_types=1);
 use App\Modules\Geography\GeographyServiceProvider;
 use App\Modules\HealthProfile\HealthProfileServiceProvider;
 use App\Modules\Identity\IdentityServiceProvider;
+use App\Modules\Nutrition\NutritionServiceProvider;
 use App\Modules\Outlets\OutletsServiceProvider;
 use App\Modules\System\SystemServiceProvider;
 
@@ -19,5 +20,6 @@ return [
         HealthProfileServiceProvider::class, // M2
         GeographyServiceProvider::class,     // M3
         OutletsServiceProvider::class,       // M4
+        NutritionServiceProvider::class,     // M5
     ],
 ];
