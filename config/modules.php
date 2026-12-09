@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use App\Modules\Geography\GeographyServiceProvider;
 use App\Modules\HealthProfile\HealthProfileServiceProvider;
 use App\Modules\Identity\IdentityServiceProvider;
 use App\Modules\System\SystemServiceProvider;
@@ -15,5 +16,6 @@ return [
         SystemServiceProvider::class,
         IdentityServiceProvider::class,     // M1
         HealthProfileServiceProvider::class, // M2
+        GeographyServiceProvider::class,     // M3
     ],
 ];
