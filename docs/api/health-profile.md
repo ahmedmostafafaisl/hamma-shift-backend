@@ -1,6 +1,6 @@
 # Health profile module (M2) — API design for review
 
-**Status:** proposed, waiting for approval of decisions H1–H10 (section 8). No code is written until they are approved.
+**Status:** approved by the API owner on 9 Dec 2026 (decisions H1–H10 as proposed).
 **Scope (implementation plan, Phase 1):** age, gender, weight, height, BMI, chronic conditions, allergies, medications, diet goal, emergency contacts, consents. Language is already in Identity (`preferred_locale`).
 **Decisions it implements:** ADR-007 (health data protection), ADR-001 (module rules), ADR-004 (ownership), ADR-005 (API conventions), ADR-006 (Arabic and English).
 
