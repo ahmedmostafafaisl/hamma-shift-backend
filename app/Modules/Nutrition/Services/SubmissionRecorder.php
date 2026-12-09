@@ -9,6 +9,7 @@ use App\Modules\Nutrition\Enums\SubmissionStatus;
 use App\Modules\Nutrition\Models\MenuItem;
 use App\Modules\Nutrition\Models\NutritionSubmission;
 use App\Modules\Nutrition\Models\Product;
+use BackedEnum;
 use Illuminate\Http\UploadedFile;
 
 /**
@@ -22,8 +23,9 @@ final readonly class SubmissionRecorder
     /** @param  array<string, mixed>  $values  validated submission fields */
     public function submit(MenuItem|Product $subject, array $values, ?User $actor, string $channel, ?UploadedFile $evidence = null): ?NutritionSubmission
     {
-        $values['allergens'] = array_values(array_unique($values['allergens'] ?? []));
-        $values['may_contain'] = array_values(array_unique($values['may_contain'] ?? []));
+        foreach (['allergens', 'may_contain'] as $list) {
+            $values[$list] = is_array($values[$list] ?? null) ? array_values(array_unique($values[$list])) : [];
+        }
 
         foreach ($this->comparable($subject) as $existing) {
             if ($this->sameValues($existing, $values)) {
@@ -66,8 +68,8 @@ final readonly class SubmissionRecorder
             $old = $field === 'serving_label' ? ($existing->getTranslations('serving_label') ?: null) : $existing->getAttribute($field);
             $new = $values[$field] ?? null;
 
-            $old = $old instanceof \BackedEnum ? $old->value : $old;
-            $new = $new instanceof \BackedEnum ? $new->value : $new;
+            $old = $old instanceof BackedEnum ? $old->value : $old;
+            $new = $new instanceof BackedEnum ? $new->value : $new;
 
             if (in_array($field, NutritionSubmission::NUTRIENTS, true) || $field === 'serving_size') {
                 if (($old === null) !== ($new === null) || ($old !== null && abs((float) $old - (float) $new) > 0.004)) {

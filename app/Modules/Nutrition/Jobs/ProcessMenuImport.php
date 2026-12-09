@@ -54,14 +54,14 @@ final class ProcessMenuImport implements ShouldQueue
             $missing = $reader->missingColumns($path, $extension);
 
             if ($missing !== []) {
-                $this->finish($import, 'failed', $counts, [['row' => 1, 'column' => implode(',', $missing), 'message' => __('validation.required', ['attribute' => implode(', ', $missing)])]]);
+                $this->finish($import, 'failed', $counts, [['row' => 1, 'column' => implode(',', $missing), 'message' => self::text('validation.required', ['attribute' => implode(', ', $missing)])]]);
 
                 return;
             }
 
             foreach ($reader->rows($path, $extension) as $number => $row) {
                 if (++$counts['rows'] > NutritionImport::MAX_ROWS) {
-                    $this->finish($import, 'failed', ['rows' => $counts['rows'] - 1] + $counts, [['row' => $number, 'column' => null, 'message' => __('validation.max.array', ['attribute' => 'rows', 'max' => NutritionImport::MAX_ROWS])]]);
+                    $this->finish($import, 'failed', ['rows' => $counts['rows'] - 1] + $counts, [['row' => $number, 'column' => null, 'message' => self::text('validation.max.array', ['attribute' => 'rows', 'max' => (string) NutritionImport::MAX_ROWS])]]);
 
                     return;
                 }
@@ -84,7 +84,7 @@ final class ProcessMenuImport implements ShouldQueue
             }
         } catch (Throwable $e) {
             Log::warning('Menu import failed', ['import_id' => $import->id, 'exception' => $e::class]);
-            $this->finish($import, 'failed', $counts, [...$errors, ['row' => 0, 'column' => null, 'message' => __('nutrition::errors.IMPORT_UNREADABLE')]]);
+            $this->finish($import, 'failed', $counts, [...$errors, ['row' => 0, 'column' => null, 'message' => self::text('nutrition::errors.IMPORT_UNREADABLE')]]);
 
             return;
         }
@@ -99,5 +99,13 @@ final class ProcessMenuImport implements ShouldQueue
     private function finish(NutritionImport $import, string $status, array $counts, array $errors): void
     {
         $import->forceFill($counts + ['status' => $status, 'errors' => $errors])->save();
+    }
+
+    /** @param  array<string, string>  $replace */
+    private static function text(string $key, array $replace = []): string
+    {
+        $text = __($key, $replace);
+
+        return is_string($text) ? $text : $key;
     }
 }

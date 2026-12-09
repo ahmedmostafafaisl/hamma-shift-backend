@@ -127,10 +127,9 @@ final readonly class MenuImportRow
         return [$item, array_diff_key($data, array_flip(['external_ref', 'name', 'description', 'section', 'is_available']))];
     }
 
-    /** @param  array{ar: string, en: string}|null  $name */
-    private function section(string $outletId, ?array $name): ?string
+    private function section(string $outletId, mixed $name): ?string
     {
-        if ($name === null) {
+        if (! is_array($name) || ! is_string($name['en'] ?? null)) {
             return null;
         }
 
