@@ -64,3 +64,5 @@ function grantConsent(User $user, ConsentPurpose $purpose): void
 {
     app(GrantConsent::class)->execute($user, $purpose, $purpose->currentVersion(), 'app');
 }
+
+require_once __DIR__.'/Support/Geography.php';

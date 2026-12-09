@@ -263,7 +263,7 @@ describe('roles', function () {
         $super->get('/api/v1/admin/roles')
             ->assertOk()
             ->assertJsonCount(6, 'data')
-            ->assertJsonFragment(['name' => 'admin', 'editable' => true, 'permissions' => ['staff.manage', 'users.manage', 'users.view']]);
+            ->assertJsonFragment(['name' => 'admin', 'editable' => true, 'permissions' => ['geography.manage', 'staff.manage', 'users.manage', 'users.view']]);
     });
 
     it('replaces a role\'s permissions', function () {

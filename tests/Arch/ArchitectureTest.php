@@ -27,16 +27,16 @@ arch('modules never use vendor integrations directly, only contracts')
     ->not->toUse('App\Integrations');
 
 arch('controllers are final, invokable or thin classes with a Controller suffix')
-    ->expect(['App\Modules\System\Http\Controllers', 'App\Modules\Identity\Http\Controllers', 'App\Modules\HealthProfile\Http\Controllers'])
+    ->expect(['App\Modules\System\Http\Controllers', 'App\Modules\Identity\Http\Controllers', 'App\Modules\HealthProfile\Http\Controllers', 'App\Modules\Geography\Http\Controllers'])
     ->toBeFinal()
     ->toHaveSuffix('Controller');
 
 arch('module service providers extend the shared base provider')
-    ->expect(['App\Modules\System\SystemServiceProvider', 'App\Modules\Identity\IdentityServiceProvider', 'App\Modules\HealthProfile\HealthProfileServiceProvider'])
+    ->expect(['App\Modules\System\SystemServiceProvider', 'App\Modules\Identity\IdentityServiceProvider', 'App\Modules\HealthProfile\HealthProfileServiceProvider', 'App\Modules\Geography\GeographyServiceProvider'])
     ->toExtend('App\Shared\Providers\ModuleServiceProvider');
 
 arch('no raw DB facade in HTTP layer')
-    ->expect(['App\Modules\System\Http', 'App\Modules\Identity\Http', 'App\Modules\HealthProfile\Http'])
+    ->expect(['App\Modules\System\Http', 'App\Modules\Identity\Http', 'App\Modules\HealthProfile\Http', 'App\Modules\Geography\Http'])
     ->not->toUse('Illuminate\Support\Facades\DB');
 
 arch('identity errors are client-facing ApiExceptions')
