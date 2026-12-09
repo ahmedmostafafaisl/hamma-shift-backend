@@ -37,11 +37,19 @@ final class RadiusSearch
             $query->select("{$table}.*");
         }
 
-        // Only the table and column names (from code, never input) are interpolated; values are bound.
+        // Only the table and column names (from code, never input) are interpolated; values are bound
+        // or formatted as numbers, hence the literal-string ignores below.
+        /** @phpstan-ignore argument.type */
+        $inBox = new Expression("MBRContains(ST_GeomFromText(?, ?, 'axis-order=long-lat'), {$qualified})");
+        /** @phpstan-ignore argument.type */
+        $withinRadius = new Expression("{$distance} <= ?");
+        /** @phpstan-ignore argument.type */
+        $distanceColumn = new Expression("ROUND({$distance}) AS distance_m");
+
         return $query
-            ->whereRaw(new Expression("MBRContains(ST_GeomFromText(?, ?, 'axis-order=long-lat'), {$qualified})"), [$box->toWkt(), GeoPoint::SRID])
-            ->whereRaw(new Expression("{$distance} <= ?"), [$radiusM])
-            ->addSelect(new Expression("ROUND({$distance}) AS distance_m"))
+            ->whereRaw($inBox, [$box->toWkt(), GeoPoint::SRID])
+            ->whereRaw($withinRadius, [$radiusM])
+            ->addSelect($distanceColumn)
             ->orderBy('distance_m');
     }
 }
