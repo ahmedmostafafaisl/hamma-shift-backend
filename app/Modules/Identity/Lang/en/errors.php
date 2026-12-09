@@ -23,4 +23,5 @@ return [
     'LAST_SUPER_ADMIN' => 'The last active super admin cannot be disabled or lose that role.',
     'CANNOT_CHANGE_OWN_ACCESS' => 'You cannot change your own roles or status.',
     'ROLE_REQUIRES_SUPER_ADMIN' => 'Only a super admin can manage admin and super admin roles.',
+    'CONSENT_VERSION_OUTDATED' => 'A newer version of this consent text is available. Please review it and try again.',
 ];

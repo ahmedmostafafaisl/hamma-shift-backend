@@ -36,6 +36,8 @@
         <env name="HASH_DRIVER" value="bcrypt"/>
         <env name="SMS_DRIVER" value="log"/>
         <env name="OTP_TEST_MODE" value="false"/>
+        <!-- Test-only health key (ADR-007); never used outside the test suite. -->
+        <env name="HEALTH_DATA_KEY" value="base64:5MwciZbQ1QuxvfdI4psJd9jnVAun3HFrqeGODGApe7s="/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="SCOUT_DRIVER" value="database"/>

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Identity\Models;
 
 use App\Modules\Identity\Database\Factories\UserFactory;
+use App\Modules\Identity\Enums\ConsentPurpose;
 use App\Modules\Identity\Enums\UserStatus;
 use App\Shared\Contracts\HasPreferredLocale;
 use Carbon\CarbonImmutable;
@@ -74,6 +75,23 @@ final class User extends Authenticatable implements HasPreferredLocale
     public function hasTwoFactorEnabled(): bool
     {
         return $this->two_factor_confirmed_at !== null;
+    }
+
+    /** The current (not withdrawn, not replaced) grant for a purpose, if any. */
+    public function activeConsent(ConsentPurpose $purpose, bool $lock = false): ?Consent
+    {
+        $query = $this->consents()
+            ->where('purpose', $purpose->value)
+            ->whereNull('withdrawn_at')
+            ->whereNull('replaced_at')
+            ->latest('id');
+
+        return ($lock ? $query->lockForUpdate() : $query)->first();
+    }
+
+    public function hasConsent(ConsentPurpose $purpose): bool
+    {
+        return $this->activeConsent($purpose) !== null;
     }
 
     public function hasVerifiedEmail(): bool

@@ -55,6 +55,14 @@ final class ProductionConfigCheck
             $problems[] = 'OTP test mode is enabled (OTP_TEST_MODE). It is ignored in production, but must be switched off before release.';
         }
 
+        // ADR-007: health data needs its own key, never APP_KEY.
+        $healthKey = $this->config->get('health.key');
+        if (! is_string($healthKey) || $healthKey === '') {
+            $problems[] = 'HEALTH_DATA_KEY is not set.';
+        } elseif ($healthKey === $this->config->get('app.key')) {
+            $problems[] = 'HEALTH_DATA_KEY must differ from APP_KEY.';
+        }
+
         foreach (self::FORBIDDEN_DRIVERS as $key => $forbidden) {
             $value = $this->config->get($key);
             if (is_string($value) && in_array($value, $forbidden, true)) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Identity\Models;
 
 use App\Modules\Identity\Enums\DevicePlatform;
+use App\Shared\Contracts\OwnedByUser;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -23,7 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $push_token
  * @property CarbonImmutable|null $last_used_at
  */
-final class UserDevice extends Model
+final class UserDevice extends Model implements OwnedByUser
 {
     use HasUlids;
 
@@ -32,6 +33,11 @@ final class UserDevice extends Model
     protected $guarded = ['id'];
 
     protected $hidden = ['push_token'];
+
+    public function ownerId(): string
+    {
+        return $this->user_id;
+    }
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

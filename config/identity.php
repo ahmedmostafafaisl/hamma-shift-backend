@@ -20,6 +20,14 @@ return [
     // Version of the terms and privacy notice users accept at sign-up (ADR-007).
     'terms_version' => env('IDENTITY_TERMS_VERSION', '2026-12-01'),
 
+    // ADR-007: version of each consent text (texts pending legal review). Changing a version makes
+    // the apps ask the user again; existing grants stay valid until then.
+    'consent_versions' => [
+        'health_profile' => env('IDENTITY_CONSENT_HEALTH_PROFILE_VERSION', '2026-12-01'),
+        'sos_share' => env('IDENTITY_CONSENT_SOS_SHARE_VERSION', '2026-12-01'),
+        'emergency_contacts' => env('IDENTITY_CONSENT_EMERGENCY_CONTACTS_VERSION', '2026-12-01'),
+    ],
+
     // Password sign-in attempts per email and IP per minute.
     'login_max_attempts_per_minute' => 5,
 ];

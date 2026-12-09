@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Modules\Identity\Actions\GrantConsent;
 use App\Modules\Identity\Data\DeviceData;
+use App\Modules\Identity\Enums\ConsentPurpose;
 use App\Modules\Identity\Jobs\SendOtpCode;
 use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Services\AuthenticationIssuer;
@@ -55,4 +57,10 @@ function asBearer(string $token, array $headers = []): array
     app('auth')->forgetGuards();
 
     return ['Authorization' => "Bearer {$token}"] + $headers;
+}
+
+/** Records an active consent the way PUT /me/consents/{purpose} does. */
+function grantConsent(User $user, ConsentPurpose $purpose): void
+{
+    app(GrantConsent::class)->execute($user, $purpose, $purpose->currentVersion(), 'app');
 }

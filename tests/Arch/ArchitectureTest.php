@@ -27,16 +27,16 @@ arch('modules never use vendor integrations directly, only contracts')
     ->not->toUse('App\Integrations');
 
 arch('controllers are final, invokable or thin classes with a Controller suffix')
-    ->expect(['App\Modules\System\Http\Controllers', 'App\Modules\Identity\Http\Controllers'])
+    ->expect(['App\Modules\System\Http\Controllers', 'App\Modules\Identity\Http\Controllers', 'App\Modules\HealthProfile\Http\Controllers'])
     ->toBeFinal()
     ->toHaveSuffix('Controller');
 
 arch('module service providers extend the shared base provider')
-    ->expect(['App\Modules\System\SystemServiceProvider', 'App\Modules\Identity\IdentityServiceProvider'])
+    ->expect(['App\Modules\System\SystemServiceProvider', 'App\Modules\Identity\IdentityServiceProvider', 'App\Modules\HealthProfile\HealthProfileServiceProvider'])
     ->toExtend('App\Shared\Providers\ModuleServiceProvider');
 
 arch('no raw DB facade in HTTP layer')
-    ->expect(['App\Modules\System\Http', 'App\Modules\Identity\Http'])
+    ->expect(['App\Modules\System\Http', 'App\Modules\Identity\Http', 'App\Modules\HealthProfile\Http'])
     ->not->toUse('Illuminate\Support\Facades\DB');
 
 arch('identity errors are client-facing ApiExceptions')
@@ -61,3 +61,12 @@ arch('shared middleware and services are final')
 arch('policies are final')
     ->expect('App\Modules\Identity\Policies')
     ->toBeFinal();
+
+arch('health profile errors are client-facing ApiExceptions')
+    ->expect('App\Modules\HealthProfile\Exceptions')
+    ->classes()
+    ->toExtend('App\Shared\Exceptions\ApiException');
+
+arch('consent withdrawal listeners run synchronously (ADR-007)')
+    ->expect('App\Modules\HealthProfile\Listeners')
+    ->not->toImplement('Illuminate\Contracts\Queue\ShouldQueue');

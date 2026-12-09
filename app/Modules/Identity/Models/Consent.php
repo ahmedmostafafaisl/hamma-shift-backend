@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $policy_version
  * @property CarbonImmutable $granted_at
  * @property CarbonImmutable|null $withdrawn_at
+ * @property CarbonImmutable|null $replaced_at
  * @property string $channel
  */
 final class Consent extends Model
@@ -32,6 +33,7 @@ final class Consent extends Model
         return [
             'granted_at' => 'datetime',
             'withdrawn_at' => 'datetime',
+            'replaced_at' => 'datetime',
         ];
     }
 }

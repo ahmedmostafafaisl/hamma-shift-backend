@@ -8,6 +8,7 @@ use App\Shared\Http\ApiExceptionRenderer;
 use App\Shared\Http\Middleware\AssignRequestId;
 use App\Shared\Http\Middleware\EnsureIdempotency;
 use App\Shared\Http\Middleware\ForceJsonResponse;
+use App\Shared\Http\Middleware\PreventCaching;
 use App\Shared\Http\Middleware\SetLocaleFromRequest;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
@@ -40,6 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // ADR-005: Route::post(...)->middleware('idempotent:sos')
         $middleware->alias([
             'idempotent' => EnsureIdempotency::class,
+            'no-store' => PreventCaching::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

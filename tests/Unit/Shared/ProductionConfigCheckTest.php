@@ -14,6 +14,7 @@ function safeProductionConfig(array $overrides = []): Repository
         'queue' => ['default' => 'redis'],
         'cache' => ['default' => 'redis'],
         'session' => ['driver' => 'redis'],
+        'health' => ['key' => 'base64:health-key'],
     ], $overrides));
 }
 
@@ -57,3 +58,11 @@ it('does not apply outside production', function (string $environment) {
     expect($check->appliesTo())->toBeFalse()
         ->and($check->problems())->toBe([]);
 })->with(['local', 'testing', 'staging']);
+
+it('requires a health data key different from APP_KEY', function () {
+    expect((new ProductionConfigCheck(safeProductionConfig(['health' => ['key' => '']]), 'production'))->problems())
+        ->toBe(['HEALTH_DATA_KEY is not set.']);
+
+    expect((new ProductionConfigCheck(safeProductionConfig(['health' => ['key' => 'base64:abc']]), 'production'))->problems())
+        ->toBe(['HEALTH_DATA_KEY must differ from APP_KEY.']);
+});
