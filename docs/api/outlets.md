@@ -1,6 +1,6 @@
 # Outlet directory (M4) — API design for review
 
-**Status:** proposed, waiting for approval of decisions O1–O14 (section 9). No code is written until they are approved.
+**Status:** approved by the API owner on 9 Dec 2026 (decisions O1–O14 as proposed).
 **Scope (implementation plan, Phase 1):** restaurants, cafes, food outlets and supermarkets; branches; opening hours; photos; healthy-choice badge; map and list; search. Dashboard: outlet create/edit, media, badges.
 **Decisions it implements:** ADR-002 (radius search, Arabic search V2 through Scout, generated sort columns, soft deletes), ADR-004 (permissions), ADR-005 (cursor lists, `filter[...]`, `lat/lng/radius`, `q`), ADR-006 (both languages required), ADR-009 (S3-compatible storage + CDN).
 
