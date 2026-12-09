@@ -7,6 +7,7 @@ namespace App\Modules\Geography\Http\Requests;
 use App\Modules\Geography\Enums\PointOfInterestType;
 use App\Shared\Geo\GeoPoint;
 use App\Shared\Geo\RadiusSearch;
+use App\Shared\Pagination\KeysetCursor;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -23,11 +24,15 @@ final class NearbyRequest extends FormRequest
             ];
         }
 
+        // ADR-005: filter[...], lat/lng/radius, cursor pagination.
         return [
-            'type' => ['sometimes', Rule::enum(PointOfInterestType::class)],
-            'near' => ['sometimes', 'string', 'regex:/^-?\d{1,2}(\.\d+)?,-?\d{1,3}(\.\d+)?$/'],
+            'filter' => ['sometimes', 'array:type'],
+            'filter.type' => ['sometimes', Rule::enum(PointOfInterestType::class)],
+            'lat' => ['required_with:lng', 'numeric', 'between:-90,90'],
+            'lng' => ['required_with:lat', 'numeric', 'between:-180,180'],
             'radius' => ['sometimes', 'integer', 'between:1,'.RadiusSearch::MAX_RADIUS_M],
-            'per_page' => ['sometimes', 'integer', 'between:1,100'],
+            'cursor' => ['sometimes', 'string', 'max:300'],
+            'per_page' => ['sometimes', 'integer', 'between:1,'.KeysetCursor::MAX_PER_PAGE],
         ];
     }
 
@@ -37,12 +42,6 @@ final class NearbyRequest extends FormRequest
             return new GeoPoint((float) $this->input('lat'), (float) $this->input('lng'));
         }
 
-        if (! $this->filled('near')) {
-            return null;
-        }
-
-        [$lat, $lng] = array_map('floatval', explode(',', (string) $this->input('near')));
-
-        return ($lat >= -90 && $lat <= 90 && $lng >= -180 && $lng <= 180) ? new GeoPoint($lat, $lng) : null;
+        return null;
     }
 }

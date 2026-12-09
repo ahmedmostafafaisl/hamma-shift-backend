@@ -13,9 +13,9 @@ use App\Modules\Geography\Queries\MapQuery;
 use App\Modules\Geography\Services\GeographyCache;
 use App\Modules\Geography\Services\GeographyLocator;
 use App\Shared\Geo\GeoPoint;
+use App\Shared\Pagination\KeysetCursor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /** Public map endpoints (guests allowed), docs/api/geography.md §3. */
 final class MapController
@@ -35,15 +35,20 @@ final class MapController
         return response()->json(['data' => $data]);
     }
 
-    public function pointsOfInterest(NearbyRequest $request, string $city, MapQuery $query): AnonymousResourceCollection
+    public function pointsOfInterest(NearbyRequest $request, string $city, MapQuery $query): JsonResponse
     {
-        return PointOfInterestResource::collection($query->pointsOfInterest(
+        $type = $request->input('filter.type');
+        $perPage = KeysetCursor::perPage($request->input('per_page'));
+        $page = $query->pointsOfInterest(
             $query->city($city),
-            $request->filled('type') ? PointOfInterestType::from((string) $request->string('type')) : null,
+            is_string($type) ? PointOfInterestType::from($type) : null,
             $request->point(),
             $request->integer('radius', 1000),
-            $request->integer('per_page', 25),
-        ));
+            $request->filled('cursor') ? (string) $request->string('cursor') : null,
+            $perPage,
+        );
+
+        return KeysetCursor::response(PointOfInterestResource::collection($page['items'])->resolve($request), $page['next_cursor'], $perPage);
     }
 
     public function pointOfInterest(string $id, MapQuery $query): PointOfInterestResource

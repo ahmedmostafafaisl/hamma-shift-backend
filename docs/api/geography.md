@@ -38,7 +38,7 @@ Geography is the map backbone the other modules use:
 | --- | --- |
 | `GET /cities` | Active cities: `id`, `slug`, `name`, `center`, `boundary` |
 | `GET /cities/{city}/zones` | Active zones of a city with their `geometry` (GeoJSON), `type`, `name`, `color`, `is_geofence` |
-| `GET /cities/{city}/points-of-interest` | Filters: `type`, `near=lat,lng` with `radius` (metres, max 10,000, ordered by distance, with `distance_m`); paginated |
+| `GET /cities/{city}/points-of-interest` | `filter[type]`, `lat`, `lng`, `radius` (metres, max 10,000; nearest first with `distance_m`), cursor pagination (`cursor`, `per_page` ≤ 50; corrected in Step 3.6 to follow ADR-005) |
 | `GET /points-of-interest/{id}` | One point of interest |
 | `GET /locate?lat=&lng=` | `{city, zones: [...]}` for that point: the city whose boundary contains it (or `null`) and every active zone containing it, smallest first (G7) |
 
