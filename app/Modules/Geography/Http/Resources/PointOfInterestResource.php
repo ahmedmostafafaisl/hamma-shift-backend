@@ -16,7 +16,8 @@ final class PointOfInterestResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        $distance = $this->resource->getAttribute('distance_m');
+        // Only present on radius searches (RadiusSearch adds the column).
+        $distance = $this->resource->getAttributes()['distance_m'] ?? null;
 
         return [
             'id' => $this->id,
