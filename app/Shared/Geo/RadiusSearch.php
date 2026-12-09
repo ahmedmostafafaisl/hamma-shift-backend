@@ -6,6 +6,7 @@ namespace App\Shared\Geo;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Expression;
 
 /**
  * ADR-002 two-step radius search on a POINT SRID 4326 column with a spatial index:
@@ -36,10 +37,11 @@ final class RadiusSearch
             $query->select("{$table}.*");
         }
 
+        // Only the table and column names (from code, never input) are interpolated; values are bound.
         return $query
-            ->whereRaw("MBRContains(ST_GeomFromText(?, ?, 'axis-order=long-lat'), {$qualified})", [$box->toWkt(), GeoPoint::SRID])
-            ->whereRaw("{$distance} <= ?", [$radiusM])
-            ->selectRaw("ROUND({$distance}) AS distance_m")
+            ->whereRaw(new Expression("MBRContains(ST_GeomFromText(?, ?, 'axis-order=long-lat'), {$qualified})"), [$box->toWkt(), GeoPoint::SRID])
+            ->whereRaw(new Expression("{$distance} <= ?"), [$radiusM])
+            ->addSelect(new Expression("ROUND({$distance}) AS distance_m"))
             ->orderBy('distance_m');
     }
 }

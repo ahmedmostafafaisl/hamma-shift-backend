@@ -17,7 +17,7 @@ final class GeographyAudit
             ->causedBy($actor)
             ->performedOn($subject)
             ->event($event)
-            ->withProperties(['fields' => array_values($fields)])
+            ->withProperties(['fields' => $fields])
             ->log($event);
     }
 }

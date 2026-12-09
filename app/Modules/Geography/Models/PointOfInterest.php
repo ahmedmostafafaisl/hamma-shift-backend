@@ -20,6 +20,8 @@ use Spatie\Translatable\HasTranslations;
  * @property PointOfInterestType $type
  * @property Point $location
  * @property bool $is_active
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $deleted_at
  * @property float|null $distance_m
  */

@@ -26,19 +26,19 @@ final class GeographyLocator implements CityLocator
 
         return [
             'city_id' => is_string($city) ? $city : ($zones[0]->city_id ?? null),
-            'zone_ids' => array_values(array_map(fn (Zone $zone): string => $zone->id, $zones)),
+            'zone_ids' => array_map(fn (Zone $zone): string => $zone->id, $zones),
         ];
     }
 
     /** @return list<Zone> active zones containing the point, smallest first (decision G7) */
     public function zones(GeoPoint $point): array
     {
-        return Zone::query()
+        return array_values(Zone::query()
             ->where('is_active', true)
             ->whereContains('area', $point->toPoint())
             ->whereHas('city', fn ($q) => $q->where('is_active', true))
             ->orderBy('area_m2')
             ->get()
-            ->all();
+            ->all());
     }
 }

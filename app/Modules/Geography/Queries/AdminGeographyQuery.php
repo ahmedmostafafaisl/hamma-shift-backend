@@ -46,12 +46,14 @@ final class AdminGeographyQuery
     private static function filter(Builder $query, array $filters): Builder
     {
         $search = $filters['search'] ?? null;
+        $city = $filters['city'] ?? null;
+        $type = $filters['type'] ?? null;
 
         return $query
             ->when(($filters['trashed'] ?? null) === 'with', fn ($q) => $q->withTrashed())
             ->when(($filters['trashed'] ?? null) === 'only', fn ($q) => $q->onlyTrashed())
-            ->when(isset($filters['city']), fn ($q) => $q->where('city_id', $filters['city']))
-            ->when(isset($filters['type']), fn ($q) => $q->where('type', $filters['type']))
+            ->when($city !== null, fn ($q) => $q->where('city_id', $city))
+            ->when($type !== null, fn ($q) => $q->where('type', $type))
             ->when(is_string($search) && $search !== '', function ($q) use ($search): void {
                 $like = '%'.addcslashes((string) $search, '\\%_').'%';
                 $q->where(fn ($w) => $w->where('name->ar', 'like', $like)->orWhere('name->en', 'like', $like));

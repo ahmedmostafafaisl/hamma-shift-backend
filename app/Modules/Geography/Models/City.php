@@ -23,6 +23,8 @@ use Spatie\Translatable\HasTranslations;
  * @property string $timezone
  * @property bool $is_active
  * @property int $position
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $deleted_at
  */
 final class City extends Model
