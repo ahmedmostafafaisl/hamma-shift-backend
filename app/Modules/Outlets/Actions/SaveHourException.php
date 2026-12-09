@@ -37,7 +37,7 @@ final readonly class SaveHourException
     {
         DB::transaction(function () use ($actor, $exception): void {
             $exception->delete();
-            $this->audit->record($actor, $exception->branch, 'branch.hour_exception_deleted');
+            $this->audit->record($actor, Branch::withTrashed()->findOrFail($exception->branch_id), 'branch.hour_exception_deleted');
         });
     }
 }

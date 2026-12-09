@@ -32,8 +32,9 @@ final class BranchController
 
     public function update(BranchRequest $request, string $branch, SaveBranch $action): AdminBranchResource
     {
-        $model = Branch::query()->with('outlet')->findOrFail($branch);
-        $saved = $action->execute(self::actor($request), $model->outlet, $model, $request->modelAttributes());
+        $model = Branch::query()->findOrFail($branch);
+        $outlet = Outlet::withTrashed()->findOrFail($model->outlet_id);
+        $saved = $action->execute(self::actor($request), $outlet, $model, $request->modelAttributes());
 
         return new AdminBranchResource($saved->load(['hours', 'hourExceptions']));
     }
@@ -76,18 +77,19 @@ final class BranchController
 
     public function updateException(BranchHoursRequest $request, int $id, SaveHourException $action): AdminBranchResource
     {
-        $exception = BranchHourException::query()->with('branch')->findOrFail($id);
+        $exception = BranchHourException::query()->findOrFail($id);
+        $branch = Branch::query()->findOrFail($exception->branch_id);
         /** @var array<string, mixed> $data */
         $data = $request->validated();
-        $action->execute(self::actor($request), $exception->branch, $exception, $data);
+        $action->execute(self::actor($request), $branch, $exception, $data);
 
-        return new AdminBranchResource($exception->branch->load(['hours', 'hourExceptions']));
+        return new AdminBranchResource($branch->load(['hours', 'hourExceptions']));
     }
 
     public function destroyException(Request $request, int $id, SaveHourException $action): Response
     {
         Gate::forUser($request->user())->authorize('update', Branch::class);
-        $action->delete(self::actor($request), BranchHourException::query()->with('branch')->findOrFail($id));
+        $action->delete(self::actor($request), BranchHourException::query()->findOrFail($id));
 
         return response()->noContent();
     }

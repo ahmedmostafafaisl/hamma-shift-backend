@@ -102,10 +102,10 @@ final class Outlet extends Model implements HasMedia
     {
         foreach (['thumb' => 200, 'card' => 640, 'large' => 1600] as $name => $size) {
             $this->addMediaConversion($name)
-                ->format('webp')
-                ->fit(Fit::Contain, $size, $size)
                 ->performOnCollections(...self::COLLECTIONS)
-                ->queued();
+                ->queued()
+                ->format('webp')
+                ->fit(Fit::Contain, $size, $size);
         }
     }
 

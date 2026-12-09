@@ -73,7 +73,7 @@ final class MapQuery
                 : ['id' => $last->id])
             : null;
 
-        return ['items' => array_values($items), 'next_cursor' => $next];
+        return ['items' => $items, 'next_cursor' => $next];
     }
 
     public function pointOfInterest(string $id): PointOfInterest

@@ -111,10 +111,10 @@ final readonly class DirectoryQuery
             }
 
             $placeholders = implode(',', array_fill(0, count($ids), '?'));
-            /** @phpstan-ignore argument.type (placeholders only; IDs are bound) */
+            // Only "?" placeholders are interpolated; the IDs are bound.
             $items = $query->whereIn('id', $ids)->orderByRaw("FIELD(id, {$placeholders})", $ids)->get()->all();
 
-            return ['items' => array_values($items), 'next_cursor' => null];
+            return ['items' => $items, 'next_cursor' => null];
         }
 
         $after = KeysetCursor::decode($cursor, ['n', 'id']);
