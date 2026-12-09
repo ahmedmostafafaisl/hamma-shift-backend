@@ -18,6 +18,7 @@ use App\Shared\Pagination\KeysetCursor;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -164,7 +165,7 @@ final readonly class DirectoryQuery
     /**
      * Everything the branch resource and opening hours need, without N+1 queries.
      *
-     * @param  Builder<Branch>|\Illuminate\Database\Eloquent\Relations\HasMany<Branch, Outlet>  $query
+     * @param  Builder<Branch>|HasMany<Branch, Outlet>  $query
      */
     private static function withDirectoryRelations(mixed $query, bool $outlet = true): void
     {
