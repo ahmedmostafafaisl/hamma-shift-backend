@@ -73,7 +73,8 @@ final class ApiExceptionRenderer
         }
 
         if ($e instanceof AuthorizationException) {
-            return $this->shared(ErrorCode::Forbidden);
+            // Policies hide records the user may not know about with Response::denyAsNotFound() (ADR-004).
+            return $this->shared($e->hasStatus() && $e->status() === 404 ? ErrorCode::NotFound : ErrorCode::Forbidden);
         }
 
         if ($e instanceof ModelNotFoundException || $e instanceof RecordsNotFoundException) {

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Modules\Identity\Data\DeviceData;
 use App\Modules\Identity\Http\Middleware\EnsureSessionStampIsCurrent;
 use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Models\UserDevice;
@@ -10,23 +9,9 @@ use App\Modules\Identity\Services\AuthenticationIssuer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Tests\Support\Identity\DashboardClient;
 
 uses(RefreshDatabase::class);
-
-/** Signs the user in on a device the way /auth/otp/verify does; returns the bearer token. */
-function deviceToken(User $user, string $deviceId = 'device-0001-abcdef'): string
-{
-    $result = app(AuthenticationIssuer::class)->issue($user, request(), DeviceData::fromArray(testDevice($deviceId)), false);
-
-    return (string) $result->token;
-}
-
-function asBearer(string $token, array $headers = []): array
-{
-    app('auth')->forgetGuards();
-
-    return ['Authorization' => "Bearer {$token}"] + $headers;
-}
 
 it('requires authentication', function () {
     $this->getJson('/api/v1/app/me')->assertUnauthorized()->assertJsonPath('error.code', 'UNAUTHENTICATED');
@@ -158,4 +143,15 @@ it('drops a website session whose security stamp is out of date', function () {
     $user->rotateSecurityStamp();
     (new EnsureSessionStampIsCurrent)->handle($request, fn () => response('ok'));
     expect(Auth::guard('web')->check())->toBeFalse();
+});
+
+it('signs the website out of its session', function () {
+    User::factory()->withEmail('sara@example.com')->create();
+    $website = new DashboardClient($this);
+
+    $website->post('/api/v1/app/auth/login', ['email' => 'sara@example.com', 'password' => 'Password123'])->assertOk();
+    $website->get('/api/v1/app/me')->assertOk();
+
+    $website->post('/api/v1/app/auth/logout')->assertNoContent();
+    $website->get('/api/v1/app/me')->assertUnauthorized();
 });
