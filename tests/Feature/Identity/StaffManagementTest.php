@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Spatie\Activitylog\Models\Activity;
 use Tests\Support\Identity\DashboardClient;
+use Tests\TestCase;
 
 uses(RefreshDatabase::class);
 
@@ -30,16 +31,16 @@ function staffMember(string $role, ?string $email = null): User
 }
 
 /** A dashboard signed in as a new staff member with the given role. */
-function signedIn(string $role): array
+function signedIn(TestCase $test, string $role): array
 {
     $actor = staffMember($role);
 
-    return [$actor, (new DashboardClient(test()))->signIn($actor)];
+    return [$actor, (new DashboardClient($test))->signIn($actor)];
 }
 
 describe('GET /admin/staff', function () {
     it('lists staff only, with filters and pagination', function () {
-        [, $dashboard] = signedIn('admin');
+        [, $dashboard] = signedIn($this, 'admin');
         staffMember('content_editor', 'editor@example.com');
         User::factory()->withEmail('pilgrim@example.com')->create()->assignRole('user');
 
@@ -59,7 +60,7 @@ describe('GET /admin/staff', function () {
     });
 
     it('requires staff.manage', function () {
-        [, $dashboard] = signedIn('content_editor');
+        [, $dashboard] = signedIn($this, 'content_editor');
 
         $dashboard->get('/api/v1/admin/staff')->assertStatus(403)->assertJsonPath('error.code', 'FORBIDDEN');
     });
@@ -71,7 +72,7 @@ describe('GET /admin/staff', function () {
 
 describe('POST /admin/staff', function () {
     it('creates a staff account and emails an invitation', function () {
-        [$admin, $dashboard] = signedIn('admin');
+        [$admin, $dashboard] = signedIn($this, 'admin');
 
         $dashboard->post('/api/v1/admin/staff', ['name' => 'Huda', 'email' => 'Huda@Example.com', 'roles' => ['content_editor']])
             ->assertCreated()
@@ -89,7 +90,7 @@ describe('POST /admin/staff', function () {
     });
 
     it('lets an invited staff member set a password and reach two-factor enrolment', function () {
-        [, $dashboard] = signedIn('admin');
+        [, $dashboard] = signedIn($this, 'admin');
         $dashboard->post('/api/v1/admin/staff', ['name' => 'Huda', 'email' => 'huda@example.com', 'roles' => ['content_editor']]);
 
         $this->postJson('/api/v1/app/auth/password/forgot', ['email' => 'huda@example.com'])->assertStatus(202);
@@ -105,7 +106,7 @@ describe('POST /admin/staff', function () {
     });
 
     it('adds staff roles to an existing app account and keeps its password', function () {
-        [, $dashboard] = signedIn('admin');
+        [, $dashboard] = signedIn($this, 'admin');
         $user = User::factory()->withEmail('sara@example.com')->create();
         $user->assignRole('user');
 
@@ -118,7 +119,7 @@ describe('POST /admin/staff', function () {
     });
 
     it('clears the password of a never-verified sign-up it takes over', function () {
-        [, $dashboard] = signedIn('admin');
+        [, $dashboard] = signedIn($this, 'admin');
         User::factory()->pendingEmail('pending@example.com')->create();
 
         $dashboard->post('/api/v1/admin/staff', ['name' => 'P', 'email' => 'pending@example.com', 'roles' => ['content_editor']])->assertCreated();
@@ -128,7 +129,7 @@ describe('POST /admin/staff', function () {
     });
 
     it('refuses an existing staff member', function () {
-        [, $dashboard] = signedIn('admin');
+        [, $dashboard] = signedIn($this, 'admin');
         staffMember('content_editor', 'editor@example.com');
 
         $dashboard->post('/api/v1/admin/staff', ['name' => 'E', 'email' => 'editor@example.com', 'roles' => ['health_operator']])
@@ -137,17 +138,17 @@ describe('POST /admin/staff', function () {
     });
 
     it('lets only a super admin grant admin', function () {
-        [, $admin] = signedIn('admin');
+        [, $admin] = signedIn($this, 'admin');
         $admin->post('/api/v1/admin/staff', ['name' => 'A', 'email' => 'a@example.com', 'roles' => ['admin']])
             ->assertStatus(403)
             ->assertJsonPath('error.code', 'ROLE_REQUIRES_SUPER_ADMIN');
 
-        [, $super] = signedIn('super_admin');
+        [, $super] = signedIn($this, 'super_admin');
         $super->post('/api/v1/admin/staff', ['name' => 'A', 'email' => 'a@example.com', 'roles' => ['admin']])->assertCreated();
     });
 
     it('validates the request', function () {
-        [, $dashboard] = signedIn('admin');
+        [, $dashboard] = signedIn($this, 'admin');
 
         $dashboard->post('/api/v1/admin/staff', ['name' => '', 'email' => 'bad', 'roles' => ['user']])
             ->assertStatus(422)
@@ -157,7 +158,7 @@ describe('POST /admin/staff', function () {
 
 describe('PATCH /admin/staff/{id}', function () {
     it('replaces roles and renames', function () {
-        [, $dashboard] = signedIn('admin');
+        [, $dashboard] = signedIn($this, 'admin');
         $staff = staffMember('content_editor');
 
         $dashboard->patch("/api/v1/admin/staff/{$staff->id}", ['name' => 'New Name', 'roles' => ['nutrition_reviewer', 'health_operator']])
@@ -169,7 +170,7 @@ describe('PATCH /admin/staff/{id}', function () {
     });
 
     it('disables a staff member and signs them out everywhere', function () {
-        [, $dashboard] = signedIn('admin');
+        [, $dashboard] = signedIn($this, 'admin');
         $staff = staffMember('content_editor');
         $staff->createToken('device:android');
 
@@ -181,7 +182,7 @@ describe('PATCH /admin/staff/{id}', function () {
     });
 
     it('does not let anyone change their own roles or status', function () {
-        [$admin, $dashboard] = signedIn('super_admin');
+        [$admin, $dashboard] = signedIn($this, 'super_admin');
 
         $dashboard->patch("/api/v1/admin/staff/{$admin->id}", ['roles' => ['admin']])
             ->assertStatus(403)
@@ -191,7 +192,7 @@ describe('PATCH /admin/staff/{id}', function () {
     });
 
     it('does not let an admin manage another admin', function () {
-        [, $dashboard] = signedIn('admin');
+        [, $dashboard] = signedIn($this, 'admin');
         $other = staffMember('admin');
 
         $dashboard->patch("/api/v1/admin/staff/{$other->id}", ['status' => 'disabled'])
@@ -200,7 +201,7 @@ describe('PATCH /admin/staff/{id}', function () {
     });
 
     it('answers 404 for app users and unknown IDs', function () {
-        [, $dashboard] = signedIn('admin');
+        [, $dashboard] = signedIn($this, 'admin');
         $pilgrim = User::factory()->create();
         $pilgrim->assignRole('user');
 
@@ -220,7 +221,7 @@ describe('PATCH /admin/staff/{id}', function () {
 
 describe('DELETE /admin/staff/{id}/roles', function () {
     it('turns a staff member back into an app user', function () {
-        [, $dashboard] = signedIn('admin');
+        [, $dashboard] = signedIn($this, 'admin');
         $staff = staffMember('content_editor');
 
         $dashboard->delete("/api/v1/admin/staff/{$staff->id}/roles")->assertNoContent();
@@ -233,14 +234,14 @@ describe('DELETE /admin/staff/{id}/roles', function () {
 
 describe('POST /admin/staff/{id}/two-factor/reset', function () {
     it('is for holders of two_factor.reset only', function () {
-        [, $dashboard] = signedIn('admin');
+        [, $dashboard] = signedIn($this, 'admin');
         $staff = staffMember('content_editor');
 
         $dashboard->post("/api/v1/admin/staff/{$staff->id}/two-factor/reset")->assertStatus(403);
     });
 
     it('clears two-factor, notifies the person and is audited', function () {
-        [, $dashboard] = signedIn('super_admin');
+        [, $dashboard] = signedIn($this, 'super_admin');
         $staff = staffMember('content_editor', 'editor@example.com');
         $staff->forceFill(['two_factor_secret' => 'SECRET', 'two_factor_confirmed_at' => now()])->save();
 
@@ -255,10 +256,10 @@ describe('POST /admin/staff/{id}/two-factor/reset', function () {
 
 describe('roles', function () {
     it('lists roles with permissions for super admins only', function () {
-        [, $admin] = signedIn('admin');
+        [, $admin] = signedIn($this, 'admin');
         $admin->get('/api/v1/admin/roles')->assertStatus(403);
 
-        [, $super] = signedIn('super_admin');
+        [, $super] = signedIn($this, 'super_admin');
         $super->get('/api/v1/admin/roles')
             ->assertOk()
             ->assertJsonCount(6, 'data')
@@ -266,7 +267,7 @@ describe('roles', function () {
     });
 
     it('replaces a role\'s permissions', function () {
-        [, $dashboard] = signedIn('super_admin');
+        [, $dashboard] = signedIn($this, 'super_admin');
 
         $dashboard->put('/api/v1/admin/roles/content_editor/permissions', ['permissions' => ['users.view']])
             ->assertOk()
@@ -277,7 +278,7 @@ describe('roles', function () {
     });
 
     it('refuses to edit super_admin or to grant unknown permissions', function () {
-        [, $dashboard] = signedIn('super_admin');
+        [, $dashboard] = signedIn($this, 'super_admin');
 
         $dashboard->put('/api/v1/admin/roles/super_admin/permissions', ['permissions' => []])->assertNotFound();
         $dashboard->put('/api/v1/admin/roles/admin/permissions', ['permissions' => ['nuke.everything']])->assertStatus(422);
