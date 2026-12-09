@@ -40,13 +40,15 @@ final class ProcessMenuImport implements ShouldQueue
     {
         $import = NutritionImport::query()->find($this->importId);
 
-        if ($import === null || $import->status !== 'queued' || $import->file_path === null) {
+        $file = $import?->file_path;
+
+        if ($import === null || $import->status !== 'queued' || $file === null) {
             return;
         }
 
         $import->forceFill(['status' => 'processing'])->save();
-        $path = Storage::disk(NutritionImport::DISK)->path($import->file_path);
-        $extension = pathinfo($import->file_path, PATHINFO_EXTENSION);
+        $path = Storage::disk(NutritionImport::DISK)->path($file);
+        $extension = pathinfo($file, PATHINFO_EXTENSION);
         $counts = ['rows' => 0, 'created' => 0, 'updated' => 0, 'failed' => 0];
         $errors = [];
 

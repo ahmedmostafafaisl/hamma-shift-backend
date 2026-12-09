@@ -110,7 +110,7 @@ final class MenuImportReader
                     $cells[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $cells[0]);
                 }
 
-                yield $number => array_values(array_map(fn (mixed $v): ?string => $v === null ? null : (string) $v, $cells));
+                yield $number => array_map(fn (mixed $v): ?string => $v === null ? null : (string) $v, $cells);
             }
         } finally {
             fclose($handle);
