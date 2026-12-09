@@ -29,7 +29,7 @@ final class ReencryptHealthDataCommand extends Command
             $batches = 0;
 
             $modelClass::query()->select($model->getKeyName())->chunkById($chunk, function (Collection $rows) use ($modelClass, &$batches): void {
-                ReencryptHealthData::dispatch($modelClass, $rows->modelKeys());
+                ReencryptHealthData::dispatch($modelClass, array_values($rows->modelKeys()));
                 $batches++;
             });
 
