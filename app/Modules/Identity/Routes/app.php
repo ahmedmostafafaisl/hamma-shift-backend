@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Modules\Identity\Enums\ConsentPurpose;
 use App\Modules\Identity\Http\Controllers\App\ConfirmController;
+use App\Modules\Identity\Http\Controllers\App\ConsentController;
 use App\Modules\Identity\Http\Controllers\App\ContactController;
 use App\Modules\Identity\Http\Controllers\App\DeviceController;
 use App\Modules\Identity\Http\Controllers\App\EmailAuthController;
@@ -50,4 +52,13 @@ Route::middleware('auth:sanctum')->prefix('me')->name('identity.me.')->group(fun
     }
 
     Route::put('password', [PasswordController::class, 'update'])->name('password.update');
+
+    // Step 3.4: health consents (ADR-007). Terms acceptance is not managed here.
+    Route::prefix('consents')->name('consents.')->group(function (): void {
+        $purposes = implode('|', array_map(fn (ConsentPurpose $p): string => $p->value, ConsentPurpose::managed()));
+
+        Route::get('/', [ConsentController::class, 'index'])->name('index');
+        Route::put('{purpose}', [ConsentController::class, 'grant'])->where('purpose', $purposes)->name('grant');
+        Route::delete('{purpose}', [ConsentController::class, 'withdraw'])->where('purpose', $purposes)->name('withdraw');
+    });
 });

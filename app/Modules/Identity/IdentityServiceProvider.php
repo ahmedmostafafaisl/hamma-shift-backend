@@ -11,6 +11,7 @@ use App\Modules\Identity\Policies\RolePolicy;
 use App\Modules\Identity\Policies\StaffPolicy;
 use App\Modules\Identity\Policies\UserDevicePolicy;
 use App\Modules\Identity\Services\OtpSettings;
+use App\Shared\Contracts\OwnedByUser;
 use App\Shared\Providers\ModuleServiceProvider;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Cache;
@@ -42,7 +43,14 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         Gate::policy(UserDevice::class, UserDevicePolicy::class);
         Gate::policy(User::class, StaffPolicy::class);
         Gate::policy(Role::class, RolePolicy::class);
-        Gate::before(fn ($user): ?bool => $user instanceof User && $user->hasRole('super_admin') ? true : null);
+        // Owner-only records (OwnedByUser) are never bypassed: their policy always decides.
+        Gate::before(function ($user, string $ability, array $arguments): ?bool {
+            if (($arguments[0] ?? null) instanceof OwnedByUser) {
+                return null;
+            }
+
+            return $user instanceof User && $user->hasRole('super_admin') ? true : null;
+        });
 
         // ADR-003/004: /api/v1/admin routes accept only 2FA-verified staff sessions.
         $this->app->make(Router::class)->aliasMiddleware('dashboard', EnsureDashboardAccess::class);

@@ -32,6 +32,8 @@ final class SensitiveDataProcessor implements ProcessorInterface
         // health data (ADR-007)
         'conditions', 'chronicconditions', 'allergies', 'medications', 'readings',
         'bloodglucose', 'bloodpressure', 'heartrate', 'medicalsummary', 'healthprofile',
+        'weight', 'weightkg', 'height', 'heightcm', 'bmi', 'dietgoal', 'activitylevel', 'birthyear',
+        'emergencycontacts', 'healthdatakey',
     ];
 
     public function __invoke(LogRecord $record): LogRecord

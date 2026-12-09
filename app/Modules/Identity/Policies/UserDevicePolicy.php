@@ -13,6 +13,6 @@ final class UserDevicePolicy
 {
     public function delete(User $user, UserDevice $device): Response
     {
-        return $device->user_id === $user->id ? Response::allow() : Response::denyAsNotFound();
+        return $device->ownerId() === $user->id ? Response::allow() : Response::denyAsNotFound();
     }
 }
