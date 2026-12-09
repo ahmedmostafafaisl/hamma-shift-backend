@@ -1,6 +1,6 @@
 # Geography module (M3) — API design for review
 
-**Status:** proposed, waiting for approval of decisions G1–G12 (section 7). No code is written until they are approved.
+**Status:** approved by the API owner on 9 Dec 2026 (decisions G1–G12 as proposed).
 **Scope (implementation plan, Phase 1):** cities, zones (Haram central area, Quba, Uhud…), geofences, points of interest; website map layers; dashboard management of cities, zones and points of interest.
 **Decisions it implements:** ADR-002 (SRID 4326, spatial index, `ST_Contains`, `GeoPoint`), ADR-004 (permissions, guest reads), ADR-005 (API conventions), ADR-006 (Arabic and English).
 
