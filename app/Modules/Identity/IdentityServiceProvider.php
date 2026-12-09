@@ -7,6 +7,8 @@ namespace App\Modules\Identity;
 use App\Modules\Identity\Http\Middleware\EnsureDashboardAccess;
 use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Models\UserDevice;
+use App\Modules\Identity\Policies\RolePolicy;
+use App\Modules\Identity\Policies\StaffPolicy;
 use App\Modules\Identity\Policies\UserDevicePolicy;
 use App\Modules\Identity\Services\OtpSettings;
 use App\Shared\Providers\ModuleServiceProvider;
@@ -14,6 +16,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
+use Spatie\Permission\Models\Role;
 
 /**
  * M1 Identity: accounts, sign-in (OTP, email + password), devices and consents (ADR-003, ADR-004).
@@ -37,6 +40,8 @@ final class IdentityServiceProvider extends ModuleServiceProvider
 
         // ADR-004: ownership policies; super_admin passes every check (its actions are audited).
         Gate::policy(UserDevice::class, UserDevicePolicy::class);
+        Gate::policy(User::class, StaffPolicy::class);
+        Gate::policy(Role::class, RolePolicy::class);
         Gate::before(fn ($user): ?bool => $user instanceof User && $user->hasRole('super_admin') ? true : null);
 
         // ADR-003/004: /api/v1/admin routes accept only 2FA-verified staff sessions.

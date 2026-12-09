@@ -19,4 +19,8 @@ return [
     'TWO_FACTOR_REQUIRED' => 'Two-factor authentication is required to continue.',
     'TWO_FACTOR_INVALID' => 'The authentication code is not correct.',
     'TWO_FACTOR_ALREADY_ENABLED' => 'Two-factor authentication is already set up for this account.',
+    'STAFF_ALREADY_EXISTS' => 'This person is already a staff member.',
+    'LAST_SUPER_ADMIN' => 'The last active super admin cannot be disabled or lose that role.',
+    'CANNOT_CHANGE_OWN_ACCESS' => 'You cannot change your own roles or status.',
+    'ROLE_REQUIRES_SUPER_ADMIN' => 'Only a super admin can manage admin and super admin roles.',
 ];

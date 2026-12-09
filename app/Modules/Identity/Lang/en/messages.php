@@ -18,4 +18,8 @@ return [
     'notice_phone_changed' => 'The phone number on your Hamma Shift account was changed. If this was not you, contact support.',
     'notice_email_changed_subject' => 'Your email address was changed',
     'notice_email_changed_body' => "The email address on your Hamma Shift account was changed.\nIf this was not you, contact support.",
+    'staff_invitation_subject' => 'You have been added to the Hamma Shift dashboard',
+    'staff_invitation_body' => "You have been added to the Hamma Shift dashboard team.\nSign in on the dashboard with this email. If you do not have a password yet, choose \"Forgot password\" to set one. You will then set up two-factor authentication.",
+    'two_factor_reset_subject' => 'Your two-factor authentication was reset',
+    'two_factor_reset_body' => "An administrator reset two-factor authentication on your Hamma Shift dashboard account.\nYou will set it up again at your next sign-in. If you did not expect this, contact your administrator.",
 ];
