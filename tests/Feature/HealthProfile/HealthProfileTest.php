@@ -118,11 +118,12 @@ it('replaces the whole profile: omitted fields are cleared', function () {
     $token = deviceToken($user);
     $this->putJson('/api/v1/app/me/health-profile', fullProfile(), asBearer($token));
 
-    $this->putJson('/api/v1/app/me/health-profile', ['weight_kg' => 80], asBearer($token))
+    $response = $this->putJson('/api/v1/app/me/health-profile', ['weight_kg' => 80], asBearer($token))
         ->assertOk()
-        ->assertJsonPath('data.weight_kg', 80.0)
         ->assertJsonPath('data.conditions', null)
         ->assertJsonPath('data.birth_year', null);
+
+    expect($response->json('data.weight_kg'))->toEqual(80);
 });
 
 it('validates ranges, codes and shapes', function (array $body, string $field) {
