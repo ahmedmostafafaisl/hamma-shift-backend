@@ -37,8 +37,9 @@ final class MenuController
         return new MenuItemDetailResource($query->item($id));
     }
 
-    public function barcode(Request $request, string $gtin, LookUpBarcode $action): ProductResource
+    /** Always 200, also when the product was just stored from the vendor. */
+    public function barcode(Request $request, string $gtin, LookUpBarcode $action): JsonResponse
     {
-        return new ProductResource($action->execute($gtin)->load('currentNutrition'));
+        return (new ProductResource($action->execute($gtin)->load('currentNutrition')))->response($request)->setStatusCode(200);
     }
 }

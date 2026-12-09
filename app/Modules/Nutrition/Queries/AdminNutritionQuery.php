@@ -60,7 +60,7 @@ final readonly class AdminNutritionQuery
                 $w->where('name->ar', 'like', $like)->orWhere('name->en', 'like', $like);
 
                 if (is_string($digits) && $digits !== '') {
-                    $w->orWhere('gtin', 'like', '%'.$digits);
+                    $w->orWhere('gtin', 'like', '%'.$digits.'%');
                 }
             });
         }
