@@ -1,6 +1,6 @@
 # Menu and nutrition (M5) — API design for review
 
-**Status:** proposed, waiting for approval of decisions N1–N14 (section 9). No code is written until they are approved.
+**Status:** approved by the API owner on 9 Dec 2026 (decisions N1–N14 as proposed, including the `openspout/openspout` package).
 **Scope (implementation plan, Phase 1):** menu items, calories, macros, sodium, sugar, allergens, portion sizes, nutrition source (SFDA label, lab, estimate), verification status, barcode products. Website and app: menu, dish detail, calorie labels. Dashboard: menu editor, Excel import, verification queue.
 **Decisions it implements:** ADR-002 (units in column names, `decimal(8,2)`, provenance `source` + `verification_status`, soft deletes), ADR-004 (`nutrition_reviewer`, `nutrition.verify`), ADR-005 (`filter[max_kcal]`, envelope), ADR-006 (both languages required, also in imports), ADR-008 (`ProductNutritionLookup` contract, imports on `low`).
 
