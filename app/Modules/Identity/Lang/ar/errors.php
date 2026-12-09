@@ -19,4 +19,8 @@ return [
     'TWO_FACTOR_REQUIRED' => 'التحقق بخطوتين مطلوب للمتابعة.',
     'TWO_FACTOR_INVALID' => 'رمز التحقق غير صحيح.',
     'TWO_FACTOR_ALREADY_ENABLED' => 'التحقق بخطوتين مفعّل مسبقاً لهذا الحساب.',
+    'STAFF_ALREADY_EXISTS' => 'هذا الشخص من فريق العمل مسبقاً.',
+    'LAST_SUPER_ADMIN' => 'لا يمكن تعطيل آخر مشرف عام نشط أو سحب هذا الدور منه.',
+    'CANNOT_CHANGE_OWN_ACCESS' => 'لا يمكنك تغيير أدوارك أو حالة حسابك بنفسك.',
+    'ROLE_REQUIRES_SUPER_ADMIN' => 'لا يدير أدوار المدير والمشرف العام إلا المشرف العام.',
 ];

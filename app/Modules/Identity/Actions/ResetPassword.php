@@ -34,9 +34,13 @@ final readonly class ResetPassword
             throw new OtpInvalidException;
         }
 
-        DB::transaction(function () use ($otp, $user, $password): void {
+        DB::transaction(function () use ($otp, $user, $password, $column): void {
             $this->otp->consume($otp);
-            $user->forceFill(['password' => $password])->save();
+            // A code sent by email also proves the email (invited staff set their first password here).
+            $user->forceFill(array_filter([
+                'password' => $password,
+                'email_verified_at' => $column === 'email' && $user->email_verified_at === null ? now() : null,
+            ]))->save();
             $this->sessions->revokeAll($user);
         });
     }

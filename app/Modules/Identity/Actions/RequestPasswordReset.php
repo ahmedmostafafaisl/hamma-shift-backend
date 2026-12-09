@@ -13,8 +13,8 @@ use App\Modules\Identity\Services\OtpService;
 use App\Modules\Identity\Services\OtpSettings;
 
 /**
- * POST /auth/password/forgot (email or phone). A code is sent only to an active account that
- * has a verified email (a password requires one); every other case gets the same answer.
+ * POST /auth/password/forgot (email or phone). A code is sent only to an active account with an
+ * email (a password requires one); every other case gets the same answer.
  */
 final readonly class RequestPasswordReset
 {
@@ -32,10 +32,12 @@ final readonly class RequestPasswordReset
 
         $user = User::query()->where($column, $destination)->first();
 
+        // By email: any active account with that email (an invited staff member has not verified it
+        // yet; the code proves it). By phone: the phone and the email must both be verified.
         $eligible = $user !== null
             && $user->status === UserStatus::Active
-            && $user->hasVerifiedEmail()
-            && ($channel === OtpChannel::Email || $user->phone_verified_at !== null);
+            && $user->email !== null
+            && ($channel === OtpChannel::Email || ($user->phone_verified_at !== null && $user->hasVerifiedEmail()));
 
         if (! $eligible) {
             $this->otp->throttle(OtpPurpose::PasswordReset, $destination, $ip);
