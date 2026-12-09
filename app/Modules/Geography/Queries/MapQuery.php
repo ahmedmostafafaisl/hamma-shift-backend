@@ -10,7 +10,7 @@ use App\Modules\Geography\Models\PointOfInterest;
 use App\Modules\Geography\Models\Zone;
 use App\Shared\Geo\GeoPoint;
 use App\Shared\Geo\RadiusSearch;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use App\Shared\Pagination\KeysetCursor;
 use Illuminate\Database\Eloquent\Collection;
 
 /** Public reads (guests allowed): only active, non-deleted records of active cities. */
@@ -42,19 +42,38 @@ final class MapQuery
             ->get();
     }
 
-    /** @return LengthAwarePaginator<int, PointOfInterest> */
-    public function pointsOfInterest(City $city, ?PointOfInterestType $type, ?GeoPoint $near, int $radiusM, int $perPage): LengthAwarePaginator
+    /**
+     * Cursor list (ADR-005): nearest first when a position is given, otherwise by ID.
+     *
+     * @return array{items: list<PointOfInterest>, next_cursor: string|null}
+     */
+    public function pointsOfInterest(City $city, ?PointOfInterestType $type, ?GeoPoint $near, int $radiusM, ?string $cursor, int $perPage): array
     {
         $query = PointOfInterest::query()
             ->where('city_id', $city->id)
             ->where('is_active', true)
             ->when($type !== null, fn ($q) => $q->where('type', $type));
 
-        $near !== null
-            ? RadiusSearch::apply($query, 'location', $near, $radiusM)
-            : $query->orderBy('id');
+        if ($near !== null) {
+            /** @var array{d: int|float|string, id: int|float|string}|null $after */
+            $after = KeysetCursor::decode($cursor, ['d', 'id']);
+            RadiusSearch::apply($query, 'location', $near, $radiusM, $after);
+        } else {
+            $after = KeysetCursor::decode($cursor, ['id']);
+            $query->when($after !== null, fn ($q) => $q->where('id', '>', (string) ($after['id'] ?? '')))->orderBy('id');
+        }
 
-        return $query->paginate($perPage)->withQueryString();
+        $rows = $query->limit($perPage + 1)->get()->all();
+        $items = array_slice($rows, 0, $perPage);
+        $last = end($items);
+
+        $next = count($rows) > $perPage && $last instanceof PointOfInterest
+            ? KeysetCursor::encode($near !== null
+                ? ['d' => (int) ($last->getAttributes()['distance_m'] ?? 0), 'id' => $last->id]
+                : ['id' => $last->id])
+            : null;
+
+        return ['items' => $items, 'next_cursor' => $next];
     }
 
     public function pointOfInterest(string $id): PointOfInterest

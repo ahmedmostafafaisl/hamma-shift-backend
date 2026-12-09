@@ -18,7 +18,7 @@ return [
     |
     */
 
-    'driver' => env('SCOUT_DRIVER', 'collection'),
+    'driver' => env('SCOUT_DRIVER', 'database'),   // ADR-002 V2: MySQL FULLTEXT via Scout
 
     /*
     |--------------------------------------------------------------------------

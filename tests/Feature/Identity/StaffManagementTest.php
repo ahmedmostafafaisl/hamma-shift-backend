@@ -260,10 +260,12 @@ describe('roles', function () {
         $admin->get('/api/v1/admin/roles')->assertStatus(403);
 
         [, $super] = signedIn($this, 'super_admin');
-        $super->get('/api/v1/admin/roles')
-            ->assertOk()
-            ->assertJsonCount(6, 'data')
-            ->assertJsonFragment(['name' => 'admin', 'editable' => true, 'permissions' => ['geography.manage', 'staff.manage', 'users.manage', 'users.view']]);
+        $roles = collect($super->get('/api/v1/admin/roles')->assertOk()->assertJsonCount(6, 'data')->json('data'))->keyBy('name');
+
+        // Other modules add their own permissions to admin; Identity's must be there.
+        expect($roles['admin']['editable'])->toBeTrue()
+            ->and($roles['admin']['permissions'])->toContain('staff.manage', 'users.manage', 'users.view')
+            ->and($roles['super_admin']['editable'])->toBeFalse();
     });
 
     it('replaces a role\'s permissions', function () {

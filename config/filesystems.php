@@ -17,6 +17,10 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    // Disks for outlet photos (decision O8).
+    'media_public_disk' => env('MEDIA_PUBLIC_DISK', 'media'),
+    'media_private_disk' => env('MEDIA_PRIVATE_DISK', 'media_originals'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
@@ -36,6 +40,25 @@ return [
             'driver' => 'local',
             'root' => storage_path('app/private'),
             'serve' => true,
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // Decision O8: photo originals stay private; only conversions (WebP, no EXIF) are public.
+        // Staging and production point MEDIA_*_DISK at S3-compatible disks in the Saudi region.
+        'media' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public/media'),
+            'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/storage/media',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
+        'media_originals' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/media'),
+            'visibility' => 'private',
             'throw' => false,
             'report' => false,
         ],

@@ -62,9 +62,10 @@ it('finds points of interest near a position, nearest first, within the radius',
     makePoi(24.5000, 39.6112, ['name' => ['ar' => 'بعيد', 'en' => 'Far']]);             // ~3.6 km
     makePoi(24.4673, 39.6112, ['type' => 'parking', 'name' => ['ar' => 'موقف', 'en' => 'Parking']]);
 
-    $response = $this->getJson('/api/v1/app/cities/madinah/points-of-interest?type=mosque&near=24.4672,39.6112&radius=1000', ['Accept-Language' => 'en'])
+    $response = $this->getJson('/api/v1/app/cities/madinah/points-of-interest?filter[type]=mosque&lat=24.4672&lng=39.6112&radius=1000', ['Accept-Language' => 'en'])
         ->assertOk()
-        ->assertJsonPath('data.*.name', ['Near', 'Farther']);
+        ->assertJsonPath('data.*.name', ['Near', 'Farther'])
+        ->assertJsonPath('meta.next_cursor', null);
 
     expect($response->json('data.0.distance_m'))->toBeGreaterThan(80)->toBeLessThan(100)
         ->and($response->json('data.0.location'))->toBe(['lat' => 24.468, 'lng' => 39.6112]);
@@ -72,9 +73,28 @@ it('finds points of interest near a position, nearest first, within the radius',
     $this->getJson('/api/v1/app/cities/madinah/points-of-interest')->assertJsonCount(4, 'data');
 });
 
+it('pages points of interest with a cursor, nearest first', function () {
+    foreach ([1, 2, 3, 4, 5] as $i) {
+        makePoi(24.4672 + $i * 0.001, 39.6112, ['name' => ['ar' => "نقطة {$i}", 'en' => "P{$i}"]]);
+    }
+
+    $names = [];
+    $cursor = null;
+    do {
+        $page = $this->getJson('/api/v1/app/cities/madinah/points-of-interest?lat=24.4672&lng=39.6112&radius=5000&per_page=2'.($cursor ? "&cursor={$cursor}" : ''), ['Accept-Language' => 'en'])
+            ->assertOk()
+            ->assertJsonPath('meta.per_page', 2);
+        array_push($names, ...$page->json('data.*.name'));
+        $cursor = $page->json('meta.next_cursor');
+    } while ($cursor !== null);
+
+    expect($names)->toBe(['P1', 'P2', 'P3', 'P4', 'P5']);
+    $this->getJson('/api/v1/app/cities/madinah/points-of-interest?cursor=not-ours')->assertStatus(422);
+});
+
 it('validates the radius search', function (string $query) {
     $this->getJson('/api/v1/app/cities/madinah/points-of-interest?'.$query)->assertStatus(422);
-})->with(['near=abc', 'near=24.4,39.6&radius=20000', 'type=hospital']);
+})->with(['lat=abc&lng=39.6', 'lat=24.4&lng=39.6&radius=20000', 'filter[type]=hospital', 'lat=24.4']);
 
 it('shows one active point of interest', function () {
     $poi = makePoi(24.4680, 39.6112);
