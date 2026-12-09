@@ -114,7 +114,7 @@ final readonly class DirectoryQuery
             // Only "?" placeholders are interpolated; the IDs are bound.
             $items = $query->whereIn('id', $ids)->orderByRaw("FIELD(id, {$placeholders})", $ids)->get()->all();
 
-            return ['items' => $items, 'next_cursor' => null];
+            return ['items' => array_values($items), 'next_cursor' => null];
         }
 
         $after = KeysetCursor::decode($cursor, ['n', 'id']);
@@ -128,7 +128,7 @@ final readonly class DirectoryQuery
         $last = end($page);
 
         return [
-            'items' => array_values($page),
+            'items' => $page,
             'next_cursor' => count($rows) > $perPage && $last instanceof Outlet
                 ? KeysetCursor::encode(['n' => (string) $last->getAttribute($sort), 'id' => $last->id])
                 : null,
