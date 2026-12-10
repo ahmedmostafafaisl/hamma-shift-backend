@@ -43,4 +43,10 @@ return [
         'driver' => env('SMS_DRIVER', 'log'),
     ],
 
+    // ADR-008 / decision NT1: push adapter. "log" (local) and "fake" (tests) are refused in
+    // production; the real vendor (Firebase assumed) is added as another driver.
+    'push' => [
+        'driver' => env('PUSH_DRIVER', 'log'),
+    ],
+
 ];

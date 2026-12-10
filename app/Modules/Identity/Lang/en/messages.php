@@ -22,4 +22,7 @@ return [
     'staff_invitation_body' => "You have been added to the Hamma Shift dashboard team.\nSign in on the dashboard with this email. If you do not have a password yet, choose \"Forgot password\" to set one. You will then set up two-factor authentication.",
     'two_factor_reset_subject' => 'Your two-factor authentication was reset',
     'two_factor_reset_body' => "An administrator reset two-factor authentication on your Hamma Shift dashboard account.\nYou will set it up again at your next sign-in. If you did not expect this, contact your administrator.",
+    'notification_new_device_title' => 'New sign-in to your account',
+    'notification_new_device_body' => 'Your account was signed in on :device. If this was not you, sign out that phone from Devices and contact support.',
+    'notification_contact_changed_title' => 'Your account details changed',
 ];

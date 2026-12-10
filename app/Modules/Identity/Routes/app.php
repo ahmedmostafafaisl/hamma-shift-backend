@@ -39,6 +39,7 @@ Route::middleware('auth:sanctum')->prefix('me')->name('identity.me.')->group(fun
     Route::get('/', [MeController::class, 'show'])->name('show');
     Route::patch('/', [MeController::class, 'update'])->name('update');
     Route::get('devices', [DeviceController::class, 'index'])->name('devices.index');
+    Route::put('devices/current/push-token', [DeviceController::class, 'pushToken'])->name('devices.push-token');
     Route::delete('devices/{device}', [DeviceController::class, 'destroy'])->name('devices.destroy');
 
     // Step 3.3b: recent authentication (D3), contact changes and password (ADR-003).

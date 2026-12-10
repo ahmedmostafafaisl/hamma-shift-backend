@@ -10,8 +10,10 @@ use App\Modules\Identity\Models\UserDevice;
 use App\Modules\Identity\Policies\RolePolicy;
 use App\Modules\Identity\Policies\StaffPolicy;
 use App\Modules\Identity\Policies\UserDevicePolicy;
+use App\Modules\Identity\Services\DevicePushTokens;
 use App\Modules\Identity\Services\OtpSettings;
 use App\Shared\Contracts\OwnedByUser;
+use App\Shared\Contracts\PushTokenRegistry;
 use App\Shared\Providers\ModuleServiceProvider;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Cache;
@@ -33,6 +35,7 @@ final class IdentityServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->singleton(OtpSettings::class);
+        $this->app->singleton(PushTokenRegistry::class, DevicePushTokens::class);
     }
 
     public function boot(): void

@@ -35,6 +35,7 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="HASH_DRIVER" value="bcrypt"/>
         <env name="SMS_DRIVER" value="log"/>
+        <env name="PUSH_DRIVER" value="fake"/>
         <env name="OTP_TEST_MODE" value="false"/>
         <!-- Test-only health key (ADR-007); never used outside the test suite. -->
         <env name="HEALTH_DATA_KEY" value="base64:5MwciZbQ1QuxvfdI4psJd9jnVAun3HFrqeGODGApe7s="/>
