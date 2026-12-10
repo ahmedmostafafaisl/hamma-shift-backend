@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Modules\Notifications\Services;
 
 use App\Modules\Identity\Models\User;
-use App\Modules\Notifications\Contracts\PushMessage;
-use App\Modules\Notifications\Contracts\PushSender;
 use App\Modules\Notifications\Enums\PushStatus;
 use App\Modules\Notifications\Models\Notification;
+use App\Shared\Contracts\PushSender;
 use App\Shared\Contracts\PushTokenRegistry;
+use App\Shared\Notifications\PushMessage;
 use Illuminate\Support\Facades\Log;
 
 /**

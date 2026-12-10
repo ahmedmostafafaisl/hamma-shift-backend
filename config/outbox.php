@@ -10,6 +10,8 @@ return [
     // Message type => OutboxJob subclass that handles it. Modules add their handlers here,
     // e.g. 'sos.requested' => App\Modules\Sos\Jobs\FanOutSosRequest::class (Phase 1, SOS module).
     'handlers' => [
+        'sos.requested' => App\Modules\Sos\Jobs\FanOutSosRequested::class,
+        'sos.status_changed' => App\Modules\Sos\Jobs\FanOutSosStatusChanged::class,
     ],
 
     // The relay leaves messages alone for this long, giving the after-commit fast path time to deliver.

@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use App\Integrations\Sms\LogSmsSender;
-use App\Modules\Identity\Contracts\SmsSender;
 use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Services\OtpSettings;
 use App\Modules\Identity\Services\TestOtp;
+use App\Shared\Contracts\SmsSender;
 use App\Shared\Security\ProductionConfigCheck;
 use Illuminate\Config\Repository;
 use Illuminate\Contracts\Foundation\Application;

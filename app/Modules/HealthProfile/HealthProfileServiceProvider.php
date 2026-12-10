@@ -9,9 +9,11 @@ use App\Modules\HealthProfile\Models\EmergencyContact;
 use App\Modules\HealthProfile\Models\HealthProfile;
 use App\Modules\HealthProfile\Policies\EmergencyContactPolicy;
 use App\Modules\HealthProfile\Services\HealthEnergyProfileProvider;
+use App\Modules\HealthProfile\Services\HealthMedicalSummary;
 use App\Modules\HealthProfile\Services\HealthProfileEraser;
 use App\Modules\Identity\Events\ConsentWithdrawn;
 use App\Shared\Contracts\EnergyProfileProvider;
+use App\Shared\Contracts\MedicalSummaryProvider;
 use App\Shared\Contracts\UserDataEraser;
 use App\Shared\Health\HealthDataRegistry;
 use App\Shared\Providers\ModuleServiceProvider;
@@ -33,6 +35,7 @@ final class HealthProfileServiceProvider extends ModuleServiceProvider
     {
         $this->app->tag([HealthProfileEraser::class], UserDataEraser::TAG);
         $this->app->singleton(EnergyProfileProvider::class, HealthEnergyProfileProvider::class);
+        $this->app->singleton(MedicalSummaryProvider::class, HealthMedicalSummary::class);
     }
 
     public function boot(): void

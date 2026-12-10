@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Integrations\Push;
 
-use App\Modules\Notifications\Contracts\PushMessage;
-use App\Modules\Notifications\Contracts\PushResult;
-use App\Modules\Notifications\Contracts\PushSender;
+use App\Shared\Contracts\PushSender;
+use App\Shared\Notifications\PushMessage;
+use App\Shared\Notifications\PushResult;
 
 /** ADR-008 fake for tests: records messages; tokens listed in $invalidTokens are rejected. */
 final class FakePushSender implements PushSender

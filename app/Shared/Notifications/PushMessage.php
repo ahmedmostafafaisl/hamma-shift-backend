@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Notifications\Contracts;
+namespace App\Shared\Notifications;
 
 /** One push to one phone. Title and body are already in the user's language; no health data. */
 final readonly class PushMessage

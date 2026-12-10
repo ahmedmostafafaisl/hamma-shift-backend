@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Integrations\Push\FakePushSender;
 use App\Modules\Identity\Models\User;
-use App\Modules\Notifications\Contracts\PushSender;
 use App\Modules\Notifications\Jobs\ReleaseDueBroadcasts;
 use App\Modules\Notifications\Jobs\SendBroadcastChunk;
 use App\Modules\Notifications\Models\Broadcast;
@@ -12,6 +11,7 @@ use App\Modules\Notifications\Models\Notification;
 use App\Modules\Notifications\Models\NotificationPreference;
 use App\Modules\Notifications\Services\BroadcastAudience;
 use App\Modules\Notifications\Services\PushDelivery;
+use App\Shared\Contracts\PushSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Spatie\Activitylog\Models\Activity;
