@@ -1,6 +1,6 @@
 # Physical activity — API design for review
 
-**Status:** draft for review (10 Dec 2026).
+**Status:** approved by the API owner on 10 Dec 2026 (decisions A1–A10 as proposed).
 **Scope (chosen by the API owner for Step 3.10):** daily activity totals synced from the phone's health platform (Apple Health or Google Health Connect) or entered by hand, a daily step target, and day and range views. Website and app; no dashboard view (staff never read a user's activity, ADR-004).
 **Decisions it implements:** ADR-002 (ULIDs), ADR-004 (ownership), ADR-005 (idempotent activity sync, error envelope), ADR-007 (data classes), ADR-008 (`ActivitySynced` after commit).
 
