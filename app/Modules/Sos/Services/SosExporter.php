@@ -23,7 +23,7 @@ final readonly class SosExporter implements UserDataExporter
 
     public function export(string $userId): array
     {
-        return SosRequest::query()->where('user_id', $userId)->orderBy('id')->get()->map(function (SosRequest $sos) use ($userId): array {
+        return ['requests' => SosRequest::query()->where('user_id', $userId)->orderBy('id')->get()->map(function (SosRequest $sos) use ($userId): array {
             if ($sos->medical_snapshot !== null) {
                 $this->logger->record(HealthAccessLogger::ACTOR_SYSTEM, null, $userId, 'sos_snapshot', 'export', 'data_export', $sos->id);
             }
@@ -39,6 +39,6 @@ final readonly class SosExporter implements UserDataExporter
                 'closed_at' => $sos->closed_at?->toIso8601ZuluString(),
                 'medical_snapshot' => $sos->medical_snapshot,
             ];
-        })->all();
+        })->all()];
     }
 }

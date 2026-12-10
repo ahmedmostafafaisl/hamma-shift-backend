@@ -50,8 +50,8 @@ it('builds a JSON copy of the user\'s own data, encrypted at rest, and tells the
         ->and($data['health_profile']['profile']['allergies']['codes'])->toBe(['peanuts'])
         ->and($data['health_profile']['emergency_contacts'])->toHaveCount(2)
         ->and($data['diary']['entries'][0]['name'])->toContain('Dates')
-        ->and($data['sos'][0]['note'])->toBe('Dizzy')
-        ->and($data['sos'][0]['medical_snapshot']['medications'][0]['name'])->toBe('Metformin');
+        ->and($data['sos']['requests'][0]['note'])->toBe('Dizzy')
+        ->and($data['sos']['requests'][0]['medical_snapshot']['medications'][0]['name'])->toBe('Metformin');
 });
 
 it('allows one export a day and needs a recent confirmation', function () {
