@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use App\Modules\Activity\ActivityServiceProvider;
 use App\Modules\Diary\DiaryServiceProvider;
 use App\Modules\Geography\GeographyServiceProvider;
 use App\Modules\HealthProfile\HealthProfileServiceProvider;
@@ -25,5 +26,6 @@ return [
         NutritionServiceProvider::class,     // M5
         DiaryServiceProvider::class,         // M7
         NotificationsServiceProvider::class, // Step 3.9
+        ActivityServiceProvider::class,      // Step 3.10
     ],
 ];
