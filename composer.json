@@ -112,6 +112,12 @@
         },
         "platform": {
             "php": "8.4.26"
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-4hy6-m98j-dz9f": "CVE-2026-114508: advisory range \">=12.45.0|<13.27.0\" matches every version; fixed in 13.27.0, we lock 13.46.0 (approved by the API owner, 10 Dec 2026). Remove when the advisory data is corrected.",
+                "PKSA-8qx3-n5y5-vvnd": "CVE-2025-27515: advisory range \"<11.44.1|>=12|<12.1.1\" matches every version; fixed in 12.1.1, we lock 13.46.0 (approved by the API owner, 10 Dec 2026). Remove when the advisory data is corrected."
+            }
         }
     },
     "minimum-stability": "stable",
