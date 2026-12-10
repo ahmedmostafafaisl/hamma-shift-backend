@@ -12,6 +12,8 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Services\ContactNormalizer;
 use App\Modules\Identity\Services\OtpService;
 use App\Modules\Identity\Services\UserSessions;
+use App\Shared\Contracts\Notifier;
+use App\Shared\Notifications\NotificationMessage;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +28,7 @@ final readonly class VerifyContactChange
         private ContactNormalizer $contacts,
         private OtpService $otp,
         private UserSessions $sessions,
+        private Notifier $notifier,
     ) {}
 
     public function execute(User $user, ContactKind $kind, string $value, string $code, Request $request): User
@@ -48,6 +51,14 @@ final readonly class VerifyContactChange
                 $this->otp->consume($otp);
                 $user->forceFill([$kind->column() => $value, $kind->verifiedColumn() => now()])->save();
                 $this->sessions->revokeOthers($user, $request);
+
+                // Decision NT8: also in the inbox (and on the phone that made the change).
+                $this->notifier->notify($user->id, new NotificationMessage(
+                    category: 'account',
+                    type: "account.{$kind->value}_changed",
+                    titleKey: 'identity::messages.notification_contact_changed_title',
+                    bodyKey: $kind === ContactKind::Phone ? 'identity::messages.notice_phone_changed' : 'identity::messages.notice_email_changed_body',
+                ));
             });
         } catch (UniqueConstraintViolationException) {
             throw new ContactUnavailableException;     // another account took it meanwhile

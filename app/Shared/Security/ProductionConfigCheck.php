@@ -22,6 +22,7 @@ final class ProductionConfigCheck
         'cache.default' => ['array', 'null'],
         'session.driver' => ['array'],
         'services.sms.driver' => ['log'],
+        'services.push.driver' => ['log', 'fake'],
     ];
 
     public function __construct(

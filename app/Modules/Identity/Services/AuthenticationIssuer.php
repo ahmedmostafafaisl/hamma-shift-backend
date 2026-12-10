@@ -8,6 +8,8 @@ use App\Modules\Identity\Data\DeviceData;
 use App\Modules\Identity\Data\LoginResult;
 use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Models\UserDevice;
+use App\Shared\Contracts\Notifier;
+use App\Shared\Notifications\NotificationMessage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -17,9 +19,11 @@ use Laravel\Sanctum\PersonalAccessToken;
  * ADR-003 decision D1: Flutter (a `device` object) gets one Sanctum token per device; the
  * website (stateful first-party request) gets a cookie session and no token.
  */
-final class AuthenticationIssuer
+final readonly class AuthenticationIssuer
 {
     public const SESSION_STAMP_KEY = 'identity.security_stamp';
+
+    public function __construct(private Notifier $notifier) {}
 
     public function issue(User $user, Request $request, ?DeviceData $device, bool $isNewUser): LoginResult
     {
@@ -40,7 +44,7 @@ final class AuthenticationIssuer
     {
         $expiresAt = now()->addDays(max(1, (int) config('identity.token_ttl_days', 90)));
 
-        $token = DB::transaction(function () use ($user, $device, $expiresAt) {
+        $token = DB::transaction(function () use ($user, $device, $expiresAt, $isNewUser) {
             $previous = UserDevice::query()
                 ->where('user_id', $user->id)
                 ->where('device_id', $device->id)
@@ -62,6 +66,17 @@ final class AuthenticationIssuer
                 'app_version' => $device->appVersion,
                 'last_used_at' => now(),
             ]);
+
+            // Decision NT8: tell the user's other phones about a sign-in on a phone not seen before.
+            if ($previous === null && ! $isNewUser) {
+                $this->notifier->notify($user->id, new NotificationMessage(
+                    category: 'account',
+                    type: 'account.new_device',
+                    titleKey: 'identity::messages.notification_new_device_title',
+                    bodyKey: 'identity::messages.notification_new_device_body',
+                    parameters: ['device' => mb_substr($device->name ?? $device->platform->value, 0, 60)],
+                ));
+            }
 
             return $token;
         });
