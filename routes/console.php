@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Identity\Models\OtpCode;
 use App\Modules\Identity\Models\User;
+use App\Modules\Nutrition\Models\NutritionImport;
 use App\Shared\Idempotency\IdempotencyKey;
 use App\Shared\Outbox\OutboxMessage;
 use Illuminate\Support\Facades\Schedule;
@@ -15,6 +16,7 @@ Schedule::command('outbox:relay')
     ->onOneServer();
 
 // ADR-005 / ADR-008: remove expired idempotency keys and old delivered outbox messages.
-Schedule::command('model:prune', ['--model' => [IdempotencyKey::class, OutboxMessage::class, OtpCode::class, User::class]])
+// M5: menu import files after 30 days (the reports stay).
+Schedule::command('model:prune', ['--model' => [IdempotencyKey::class, OutboxMessage::class, OtpCode::class, User::class, NutritionImport::class]])
     ->hourly()
     ->onOneServer();

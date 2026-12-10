@@ -67,3 +67,4 @@ function grantConsent(User $user, ConsentPurpose $purpose): void
 
 require_once __DIR__.'/Support/Geography.php';
 require_once __DIR__.'/Support/Outlets.php';
+require_once __DIR__.'/Support/Nutrition.php';

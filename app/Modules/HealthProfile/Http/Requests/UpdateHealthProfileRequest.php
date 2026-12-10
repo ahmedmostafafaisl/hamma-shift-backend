@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\HealthProfile\Http\Requests;
 
 use App\Modules\HealthProfile\Enums\ActivityLevel;
-use App\Modules\HealthProfile\Enums\Allergen;
 use App\Modules\HealthProfile\Enums\Condition;
 use App\Modules\HealthProfile\Enums\DietGoal;
 use App\Modules\HealthProfile\Enums\Sex;
+use App\Shared\Nutrition\Allergen;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

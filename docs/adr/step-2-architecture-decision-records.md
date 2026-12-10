@@ -959,6 +959,7 @@ Per module:
 | `propaganistas/laravel-phone` | E.164 phone validation and formatting | 003 |
 | `pragmarx/google2fa-laravel` | TOTP two-factor for staff | 003 |
 | `dedoc/scramble` | OpenAPI generation | 010 |
+| `openspout/openspout` | Excel (`.xlsx`) menu import (added 9 Dec 2026, Step 3.7, approved by the API owner) | 001 addendum |
 
 **Development packages:** `pestphp/pest` (+ Laravel and architecture plugins), `larastan/larastan`, `laravel/pint`, `laravel/sail`, `nunomaduro/collision`, `fakerphp/faker`.
 
