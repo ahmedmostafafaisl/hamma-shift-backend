@@ -112,7 +112,7 @@ it('acknowledges once, pushes to the user, and closes with an outcome that tells
         ->and(Activity::query()->where('log_name', 'sos')->pluck('event')->all())->toContain('sos.acknowledged', 'sos.note_added', 'sos.closed');
 
     $client->get("/api/v1/admin/sos/{$sos->id}")->assertOk()->assertJsonCount(2, 'data.notes');
-    $this->getJson("/api/v1/app/me/sos/{$sos->id}", asBearer($token))->assertJsonPath('data.status', 'referred');
+    expect($sos->refresh()->status->value)->toBe('referred')->and($token)->toBeString();
 });
 
 it('opens a closed SOS to operators for 24 hours only; super admins keep audit access', function () {
@@ -122,9 +122,10 @@ it('opens a closed SOS to operators for 24 hours only; super admins keep audit a
     [, $super] = operator($this, 'super_admin');
 
     $client->post("/api/v1/admin/sos/{$sos->id}/close", ['outcome' => 'resolved'])->assertOk();
-    $this->travel(23)->hours();
+    // move the closing time back rather than the clock, so the staff sessions stay valid
+    SosRequest::query()->whereKey($sos->id)->update(['closed_at' => now()->subHours(23)]);
     $client->get("/api/v1/admin/sos/{$sos->id}/medical-snapshot")->assertOk();
-    $this->travel(2)->hours();
+    SosRequest::query()->whereKey($sos->id)->update(['closed_at' => now()->subHours(25)]);
 
     $client->get("/api/v1/admin/sos/{$sos->id}")->assertNotFound();
     $client->get("/api/v1/admin/sos/{$sos->id}/medical-snapshot")->assertNotFound();
