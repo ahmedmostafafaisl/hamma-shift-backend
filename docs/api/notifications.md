@@ -1,6 +1,6 @@
 # Notifications — API design for review
 
-**Status:** draft for review (10 Dec 2026).
+**Status:** approved by the API owner on 10 Dec 2026 (decisions NT1–NT12 as proposed).
 **Scope (chosen by the API owner for Step 3.9):** an in-app inbox, push delivery to the user's phones, the user's notification preferences, staff announcements (campaigns) from the dashboard, and one shared way for other modules to notify a user. **SOS alerts are not sent through this module**: SOS (M11) has its own outbox and `sos_notifications` tracking on the `critical` queue (ADR-008); it will reuse only the push contract.
 **Decisions it implements:** ADR-002 (ULIDs), ADR-004 (ownership, staff roles), ADR-005 (cursor lists, error envelope), ADR-006 (Arabic and English; sent in the user's `preferred_locale`), ADR-007 (no health data in pushes or logs), ADR-008 (`PushSender` contract, adapters and fakes, `high` queue for transactional push).
 
