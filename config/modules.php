@@ -9,6 +9,7 @@ use App\Modules\Identity\IdentityServiceProvider;
 use App\Modules\Notifications\NotificationsServiceProvider;
 use App\Modules\Nutrition\NutritionServiceProvider;
 use App\Modules\Outlets\OutletsServiceProvider;
+use App\Modules\Sos\SosServiceProvider;
 use App\Modules\System\SystemServiceProvider;
 
 /*
@@ -27,5 +28,6 @@ return [
         DiaryServiceProvider::class,         // M7
         NotificationsServiceProvider::class, // Step 3.9
         ActivityServiceProvider::class,      // Step 3.10
+        SosServiceProvider::class,           // M11
     ],
 ];

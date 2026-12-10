@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Integrations\Sms;
 
-use App\Modules\Identity\Contracts\SmsSender;
+use App\Shared\Contracts\SmsSender;
 use Illuminate\Support\Facades\Log;
 
 /**

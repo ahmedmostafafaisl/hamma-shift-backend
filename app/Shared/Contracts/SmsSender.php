@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Identity\Contracts;
+namespace App\Shared\Contracts;
 
 /**
  * ADR-008 port for SMS delivery. Adapters live in app/Integrations/Sms and are bound by

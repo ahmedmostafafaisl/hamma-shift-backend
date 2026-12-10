@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Modules\Sos\Jobs\FanOutSosRequested;
+use App\Modules\Sos\Jobs\FanOutSosStatusChanged;
+
 /*
  * ADR-008 transactional outbox for critical events.
  */
@@ -10,6 +13,8 @@ return [
     // Message type => OutboxJob subclass that handles it. Modules add their handlers here,
     // e.g. 'sos.requested' => App\Modules\Sos\Jobs\FanOutSosRequest::class (Phase 1, SOS module).
     'handlers' => [
+        'sos.requested' => FanOutSosRequested::class,
+        'sos.status_changed' => FanOutSosStatusChanged::class,
     ],
 
     // The relay leaves messages alone for this long, giving the after-commit fast path time to deliver.

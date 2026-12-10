@@ -7,18 +7,18 @@ use App\Shared\Outbox\OutboxDispatcher;
 use App\Shared\Outbox\OutboxMessage;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
-use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Tests\Support\Outbox\RecordingOutboxJob;
+use Tests\Support\TruncatesCommittedData;
 
 /*
  * ADR-008 transactional outbox. Truncation (not transactions) so after-commit callbacks and
  * rollbacks behave exactly as in production.
  */
 
-uses(DatabaseTruncation::class);
+uses(TruncatesCommittedData::class);
 
 beforeEach(function () {
     config(['outbox.handlers' => ['test.happened' => RecordingOutboxJob::class]]);

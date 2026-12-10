@@ -8,9 +8,9 @@ use App\Integrations\Nutrition\NullProductNutritionLookup;
 use App\Integrations\Push\FakePushSender;
 use App\Integrations\Push\LogPushSender;
 use App\Integrations\Sms\LogSmsSender;
-use App\Modules\Identity\Contracts\SmsSender;
-use App\Modules\Notifications\Contracts\PushSender;
 use App\Shared\Contracts\ProductNutritionLookup;
+use App\Shared\Contracts\PushSender;
+use App\Shared\Contracts\SmsSender;
 use Illuminate\Support\ServiceProvider;
 use LogicException;
 

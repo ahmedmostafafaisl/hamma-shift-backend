@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Integrations\Push;
 
-use App\Modules\Notifications\Contracts\PushResult;
-use App\Modules\Notifications\Contracts\PushSender;
+use App\Shared\Contracts\PushSender;
+use App\Shared\Notifications\PushResult;
 use Illuminate\Support\Facades\Log;
 
 /**

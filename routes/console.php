@@ -7,6 +7,7 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Notifications\Jobs\ReleaseDueBroadcasts;
 use App\Modules\Notifications\Models\Notification;
 use App\Modules\Nutrition\Models\NutritionImport;
+use App\Modules\Sos\Jobs\SosWatchdog;
 use App\Shared\Idempotency\IdempotencyKey;
 use App\Shared\Outbox\OutboxMessage;
 use Illuminate\Support\Facades\Schedule;
@@ -26,4 +27,9 @@ Schedule::command('model:prune', ['--model' => [IdempotencyKey::class, OutboxMes
 // Notifications: start scheduled staff announcements when they are due.
 Schedule::job(new ReleaseDueBroadcasts)
     ->everyMinute()
+    ->onOneServer();
+
+// M11 (decision S7): alert when an SOS waits more than 2 minutes for an operator.
+Schedule::job(new SosWatchdog)
+    ->everyThirtySeconds()
     ->onOneServer();

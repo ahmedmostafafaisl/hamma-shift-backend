@@ -69,3 +69,4 @@ require_once __DIR__.'/Support/Geography.php';
 require_once __DIR__.'/Support/Outlets.php';
 require_once __DIR__.'/Support/Nutrition.php';
 require_once __DIR__.'/Support/Diary.php';
+require_once __DIR__.'/Support/Sos.php';

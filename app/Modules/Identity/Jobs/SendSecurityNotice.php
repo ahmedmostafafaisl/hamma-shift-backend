@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Jobs;
 
-use App\Modules\Identity\Contracts\SmsSender;
 use App\Modules\Identity\Enums\ContactKind;
 use App\Modules\Identity\Mail\SecurityNoticeMail;
+use App\Shared\Contracts\SmsSender;
 use App\Shared\Queue\Queues;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;

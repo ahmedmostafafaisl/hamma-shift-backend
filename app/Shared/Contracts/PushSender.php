@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Notifications\Contracts;
+namespace App\Shared\Contracts;
+
+use App\Shared\Notifications\PushMessage;
+use App\Shared\Notifications\PushResult;
 
 /**
  * ADR-008 push contract. Adapters in app/Integrations/Push: `log` (local only), `fake` (tests);
