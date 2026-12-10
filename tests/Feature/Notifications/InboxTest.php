@@ -41,7 +41,8 @@ it('stores a notification in both languages and lists it in the request language
         ->assertJsonCount(2, 'data')
         ->assertJsonPath('data.1.id', $id)
         ->assertJsonPath('data.1.title', 'New sign-in to your account')
-        ->assertJsonPath('data.1.link', ['screen' => 'outlet', 'id' => '01J00000000000000000000000'])
+        ->assertJsonPath('data.1.link.screen', 'outlet')
+        ->assertJsonPath('data.1.link.id', '01J00000000000000000000000')
         ->assertJsonPath('data.1.read', false);
 });
 

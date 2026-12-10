@@ -67,13 +67,14 @@ it('validates both languages, lengths and links', function () {
 it('sends to everyone who has not opted out, in chunks, and counts', function () {
     $sender = app(PushSender::class);
     assert($sender instanceof FakePushSender);
-    [, $editor] = broadcaster($this);
     $users = User::factory()->count(3)->create();
     NotificationPreference::query()->create(['user_id' => $users[0]->id, 'announcements' => false, 'tips' => false]);
     $withPhone = $users[1];
     $token = deviceToken($withPhone, 'phone-broadcast-01');
     $this->putJson('/api/v1/app/me/devices/current/push-token', ['push_token' => str_repeat('p', 40)], asBearer($token))->assertNoContent();
     $sender->sent = [];
+    // signed in last: the dashboard session would otherwise answer for the bearer request above
+    [, $editor] = broadcaster($this);
 
     $id = $editor->post('/api/v1/admin/broadcasts', broadcastBody())->assertCreated()->assertJsonPath('data.status', 'draft')->json('data.id');
     $editor->post("/api/v1/admin/broadcasts/{$id}/send")->assertOk();
