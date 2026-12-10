@@ -6,6 +6,7 @@ namespace App\Modules\Nutrition\Actions;
 
 use App\Modules\Identity\Models\User;
 use App\Modules\Nutrition\Enums\SubmissionStatus;
+use App\Modules\Nutrition\Events\MenuItemVerified;
 use App\Modules\Nutrition\Exceptions\SelfReviewForbiddenException;
 use App\Modules\Nutrition\Exceptions\SubmissionNotPendingException;
 use App\Modules\Nutrition\Models\NutritionSubmission;
@@ -42,6 +43,7 @@ final readonly class ReviewSubmission
             $class::withTrashed()->whereKey($subject->getKey())->toBase()->update(['current_nutrition_id' => $submission->id]);
 
             $this->audit->record($actor, $submission, 'nutrition.verified', ['subject_id' => $submission->subject_id, 'superseded_id' => $previous]);
+            MenuItemVerified::dispatch($submission->id, $submission->subject_type, $submission->subject_id);
 
             return $submission;
         });
