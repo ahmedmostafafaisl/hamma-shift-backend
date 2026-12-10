@@ -1,6 +1,6 @@
 # Account deletion and data export — API design for review
 
-**Status:** draft for review (10 Dec 2026).
+**Status:** approved by the API owner on 10 Dec 2026 (decisions DL1–DL12 as proposed).
 **Scope (chosen by the API owner for Step 3.12):** a user deletes their own account (with a grace period), cancels it by signing in, and downloads a copy of their data. Every module already has its `UserDataEraser` (health profile, diary, notifications, activity, SOS); this step adds Identity's own eraser and the flow that runs them all.
 
 **Already decided in ADR-007 (not open for review here):**
