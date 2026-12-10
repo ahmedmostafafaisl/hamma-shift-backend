@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use App\Modules\Identity\Models\User;
 use App\Modules\Nutrition\Enums\SubmissionStatus;
+use App\Modules\Nutrition\Events\MenuItemVerified;
 use App\Modules\Nutrition\Models\NutritionSubmission;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
 use Tests\Support\Identity\DashboardClient;
@@ -141,4 +143,20 @@ it('streams evidence to reviewers only', function () {
     $without = makeSubmission($item, ['energy_kcal' => 410], SubmissionStatus::Pending);
     $colleague->get("/api/v1/admin/nutrition/submissions/{$without->id}/evidence")->assertNotFound();
     expect(NutritionSubmission::query()->count())->toBe(2);
+});
+
+it('raises MenuItemVerified with IDs only when values are verified', function () {
+    Event::fake([MenuItemVerified::class]);
+    [, $client] = reviewer($this);
+    $item = makeMenuItem(makeOutlet());
+    $submission = makeSubmission($item, [], SubmissionStatus::Pending);
+
+    $client->post("/api/v1/admin/nutrition/submissions/{$submission->id}/reject", ['reason' => 'Unreadable']);
+    Event::assertNotDispatched(MenuItemVerified::class);
+
+    $next = makeSubmission($item, ['energy_kcal' => 410], SubmissionStatus::Pending);
+    $client->post("/api/v1/admin/nutrition/submissions/{$next->id}/verify")->assertOk();
+
+    Event::assertDispatched(MenuItemVerified::class, fn (MenuItemVerified $e) => $e->submissionId === $next->id
+        && $e->subjectType === 'menu_item' && $e->subjectId === $item->id);
 });
