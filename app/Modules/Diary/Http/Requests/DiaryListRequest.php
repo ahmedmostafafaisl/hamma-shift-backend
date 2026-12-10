@@ -15,7 +15,7 @@ final class DiaryListRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
-        if ($this->routeIs('diary.days.index')) {
+        if ($this->routeIs('*diary.days.index')) {
             return [
                 'from' => ['required', 'date_format:Y-m-d'],
                 'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from', function (string $attribute, mixed $value, Closure $fail): void {

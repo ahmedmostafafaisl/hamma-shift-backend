@@ -51,6 +51,8 @@ it('requires an Idempotency-Key and a signed-in user', function () {
 
     $this->postJson('/api/v1/app/me/diary/entries', ['kind' => 'manual', 'name' => 'Dates', 'energy_kcal' => 70, 'meal' => 'iftar'], asBearer($token))
         ->assertUnprocessable();
+
+    app('auth')->forgetGuards();   // the test app is reused between requests
     $this->postJson('/api/v1/app/me/diary/entries', [], ['Idempotency-Key' => 'abcdefgh1234'])->assertUnauthorized();
     $this->getJson('/api/v1/app/me/diary/entries')->assertUnauthorized();
 });
