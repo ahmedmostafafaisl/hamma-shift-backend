@@ -8,7 +8,9 @@ use App\Modules\Diary\Models\DiaryEntry;
 use App\Modules\Diary\Models\WaterEntry;
 use App\Modules\Diary\Policies\DiaryEntryPolicy;
 use App\Modules\Diary\Services\DiaryEraser;
+use App\Modules\Diary\Services\DiaryExporter;
 use App\Shared\Contracts\UserDataEraser;
+use App\Shared\Contracts\UserDataExporter;
 use App\Shared\Providers\ModuleServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -32,6 +34,7 @@ final class DiaryServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->tag([DiaryEraser::class], UserDataEraser::TAG);
+        $this->app->tag([DiaryExporter::class], UserDataExporter::TAG);
     }
 
     public function boot(): void

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Activity;
 
 use App\Modules\Activity\Services\ActivityEraser;
+use App\Modules\Activity\Services\ActivityExporter;
 use App\Shared\Contracts\UserDataEraser;
+use App\Shared\Contracts\UserDataExporter;
 use App\Shared\Providers\ModuleServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -28,6 +30,7 @@ final class ActivityServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->tag([ActivityEraser::class], UserDataEraser::TAG);
+        $this->app->tag([ActivityExporter::class], UserDataExporter::TAG);
     }
 
     public function boot(): void

@@ -7,7 +7,9 @@ namespace App\Modules\Sos;
 use App\Modules\Sos\Models\SosRequest;
 use App\Modules\Sos\Policies\SosPolicy;
 use App\Modules\Sos\Services\SosEraser;
+use App\Modules\Sos\Services\SosExporter;
 use App\Shared\Contracts\UserDataEraser;
+use App\Shared\Contracts\UserDataExporter;
 use App\Shared\Health\HealthDataRegistry;
 use App\Shared\Providers\ModuleServiceProvider;
 use Illuminate\Support\Facades\Gate;
@@ -26,6 +28,7 @@ final class SosServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->tag([SosEraser::class], UserDataEraser::TAG);
+        $this->app->tag([SosExporter::class], UserDataExporter::TAG);
     }
 
     public function boot(): void

@@ -39,6 +39,10 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $two_factor_secret
  * @property list<string>|null $two_factor_recovery_codes
  * @property CarbonImmutable|null $two_factor_confirmed_at
+ * @property CarbonImmutable|null $deletion_requested_at
+ * @property CarbonImmutable|null $deletion_due_at
+ * @property string|null $deletion_cancel_token
+ * @property CarbonImmutable|null $deletion_cancel_expires_at
  */
 final class User extends Authenticatable implements HasPreferredLocale
 {
@@ -50,7 +54,7 @@ final class User extends Authenticatable implements HasPreferredLocale
     /** No "remember me" cookie (ADR-003: no remembered devices), so no remember_token column. */
     protected $rememberTokenName = '';
 
-    protected $hidden = ['password', 'security_stamp', 'previous_phone_hash', 'two_factor_secret', 'two_factor_recovery_codes'];
+    protected $hidden = ['password', 'security_stamp', 'previous_phone_hash', 'two_factor_secret', 'two_factor_recovery_codes', 'deletion_cancel_token'];
 
     protected static function booted(): void
     {
@@ -152,6 +156,9 @@ final class User extends Authenticatable implements HasPreferredLocale
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
+            'deletion_requested_at' => 'datetime',
+            'deletion_due_at' => 'datetime',
+            'deletion_cancel_expires_at' => 'datetime',
         ];
     }
 }

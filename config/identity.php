@@ -17,6 +17,12 @@ return [
     // Email sign-ups never verified are pruned after this many days (ADR-003). Legal.
     'unverified_account_days' => (int) env('IDENTITY_UNVERIFIED_ACCOUNT_DAYS', 7),
 
+    // ADR-007 / DL11: days between a deletion request and erasure. Pending legal review.
+    'deletion_grace_days' => (int) env('ACCOUNT_DELETION_GRACE_DAYS', 14),
+
+    // DL9: hours a data export stays downloadable.
+    'export_hours' => (int) env('ACCOUNT_EXPORT_HOURS', 72),
+
     // Version of the terms and privacy notice users accept at sign-up (ADR-007).
     'terms_version' => env('IDENTITY_TERMS_VERSION', '2026-12-01'),
 

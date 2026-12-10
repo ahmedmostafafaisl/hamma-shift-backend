@@ -15,6 +15,7 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Services\AuthenticationIssuer;
 use App\Modules\Identity\Services\ContactNormalizer;
 use App\Modules\Identity\Services\OtpService;
+use App\Modules\Identity\Services\PendingDeletionGate;
 use App\Modules\Identity\Services\UserSessions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +34,7 @@ final readonly class VerifyLoginOtp
         private OtpService $otp,
         private AuthenticationIssuer $issuer,
         private UserSessions $sessions,
+        private PendingDeletionGate $deletionGate,
     ) {}
 
     public function execute(
@@ -54,6 +56,11 @@ final readonly class VerifyLoginOtp
 
         if ($user?->status === UserStatus::Disabled) {
             throw new AccountDisabledException;
+        }
+
+        if ($user?->status === UserStatus::PendingDeletion) {
+            $this->otp->consume($otp);       // the code cannot be used twice
+            $this->deletionGate->check($user);
         }
 
         if ($user === null && ! $termsAccepted) {
@@ -98,6 +105,7 @@ final readonly class VerifyLoginOtp
 
         return $user->email === null
             && $user->status !== UserStatus::Disabled
+            && $user->status !== UserStatus::PendingDeletion
             && ($user->last_active_at ?? $user->created_at)->lt(now()->subDays($days));
     }
 
