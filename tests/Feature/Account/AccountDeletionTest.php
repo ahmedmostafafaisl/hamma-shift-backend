@@ -51,7 +51,8 @@ it('needs a recent confirmation, refuses staff, signs out everywhere and sends a
     expect($user->status)->toBe(UserStatus::PendingDeletion)
         ->and(UserDevice::query()->where('user_id', $user->id)->count())->toBe(0)
         ->and($user->tokens()->count())->toBe(0);
-    Queue::assertPushed(SendAccountNotice::class, fn ($job) => $job->notice === 'deletion_requested' && $job->email === 'aisha@example.com');
+    Queue::assertPushed(SendAccountNotice::class, fn ($job) => $job->notice === 'deletion_requested'
+        && ($user->phone !== null ? $job->phone === $user->phone && $job->email === null : $job->email === 'aisha@example.com'));
 
     app('auth')->forgetGuards();
     $this->getJson('/api/v1/app/me', asBearer($token))->assertUnauthorized();
