@@ -1,6 +1,6 @@
 # SOS (M11) — API design for review
 
-**Status:** draft for review (10 Dec 2026).
+**Status:** approved by the API owner on 10 Dec 2026 (decisions S1–S14 as proposed).
 **Scope (chosen by the API owner for Step 3.11):** a signed-in user raises an SOS from the app; health operators handle it from the dashboard; emergency contacts get an SMS. The app always shows the **997** call button as well (ADR-008): this module helps responders, it never replaces calling emergency services.
 
 **Already decided in the ADRs (not open for review here):**
