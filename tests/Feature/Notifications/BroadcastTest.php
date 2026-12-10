@@ -61,6 +61,11 @@ it('validates both languages, lengths and links', function () {
     $editor->post('/api/v1/admin/broadcasts', broadcastBody(['link' => ['screen' => 'url', 'url' => 'http://example.com']]))->assertUnprocessable();
     $editor->post('/api/v1/admin/broadcasts', broadcastBody(['link' => ['screen' => 'url', 'url' => 'https://example.com/ramadan']]))->assertCreated();
     $editor->post('/api/v1/admin/broadcasts', broadcastBody(['category' => 'promo']))->assertUnprocessable();
+    $editor->post('/api/v1/admin/broadcasts', broadcastBody(['link' => null]))->assertCreated();
+    $noLink = broadcastBody();
+    unset($noLink['link']);
+    $id = $editor->post('/api/v1/admin/broadcasts', $noLink)->assertCreated()->json('data.id');
+    $editor->patch("/api/v1/admin/broadcasts/{$id}", ['title' => ['ar' => 'عنوان', 'en' => 'Title']])->assertOk()->assertJsonPath('data.title.en', 'Title');
     $editor->post('/api/v1/admin/broadcasts', broadcastBody(['scheduled_at' => now()->addMinute()->toIso8601String()]))->assertUnprocessable();
 });
 
