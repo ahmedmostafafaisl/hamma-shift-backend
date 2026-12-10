@@ -52,7 +52,7 @@ final readonly class SosRecipients
         $this->queue($sos, $event, 'push', 'device', $devices);
     }
 
-    /** @param  list<string>  $recipientIds */
+    /** @param  array<int, string>  $recipientIds */
     private function queue(SosRequest $sos, string $event, string $channel, string $type, array $recipientIds): void
     {
         if ($recipientIds === []) {
