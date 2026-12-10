@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use App\Modules\Identity\Models\User;
 use App\Shared\Idempotency\IdempotencyKey;
-use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Tests\Support\TruncatesCommittedData;
 
 /*
  * ADR-005 durable idempotency. Truncation (not transactions) so commits, rollbacks and row
@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  * own writes and the idempotency key are committed or rolled back together.
  */
 
-uses(DatabaseTruncation::class);
+uses(TruncatesCommittedData::class);
 
 beforeEach(function () {
     app()->instance('idem.calls', 0);
