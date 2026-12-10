@@ -24,4 +24,8 @@ return [
     'CANNOT_CHANGE_OWN_ACCESS' => 'You cannot change your own roles or status.',
     'ROLE_REQUIRES_SUPER_ADMIN' => 'Only a super admin can manage admin and super admin roles.',
     'CONSENT_VERSION_OUTDATED' => 'A newer version of this consent text is available. Please review it and try again.',
+    'ACCOUNT_DELETION_PENDING' => 'This account is scheduled for deletion. You can cancel the deletion to keep using it.',
+    'CANCEL_TOKEN_INVALID' => 'This cancellation link has expired. Sign in again to cancel the deletion.',
+    'STAFF_ACCOUNT' => 'Staff accounts cannot be deleted here. Ask an administrator to remove your roles first.',
+    'EXPORT_TOO_SOON' => 'You can request one copy of your data every 24 hours.',
 ];

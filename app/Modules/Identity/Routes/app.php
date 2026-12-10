@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Identity\Enums\ConsentPurpose;
+use App\Modules\Identity\Http\Controllers\App\AccountController;
 use App\Modules\Identity\Http\Controllers\App\ConfirmController;
 use App\Modules\Identity\Http\Controllers\App\ConsentController;
 use App\Modules\Identity\Http\Controllers\App\ContactController;
@@ -29,6 +30,8 @@ Route::prefix('auth')->name('identity.auth.')->group(function (): void {
     Route::post('password/forgot', [PasswordResetController::class, 'forgot'])->name('password.forgot');
     Route::post('password/reset', [PasswordResetController::class, 'reset'])->name('password.reset');
 
+    Route::post('deletion/cancel', [AccountController::class, 'cancelDeletion'])->name('deletion.cancel');
+
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('logout', [SessionController::class, 'logout'])->name('logout');
         Route::post('logout-all', [SessionController::class, 'logoutAll'])->name('logout-all');
@@ -37,6 +40,15 @@ Route::prefix('auth')->name('identity.auth.')->group(function (): void {
 
 Route::middleware('auth:sanctum')->prefix('me')->name('identity.me.')->group(function (): void {
     Route::get('/', [MeController::class, 'show'])->name('show');
+
+    // docs/api/account-deletion.md
+    Route::post('deletion', [AccountController::class, 'requestDeletion'])->name('deletion');
+    Route::middleware('no-store')->group(function (): void {
+        Route::post('exports', [AccountController::class, 'requestExport'])->name('exports.store');
+        Route::get('exports', [AccountController::class, 'exports'])->name('exports.index');
+        Route::get('exports/{id}/download', [AccountController::class, 'download'])->middleware('signed')->name('exports.download');
+    });
+
     Route::patch('/', [MeController::class, 'update'])->name('update');
     Route::get('devices', [DeviceController::class, 'index'])->name('devices.index');
     Route::put('devices/current/push-token', [DeviceController::class, 'pushToken'])->name('devices.push-token');

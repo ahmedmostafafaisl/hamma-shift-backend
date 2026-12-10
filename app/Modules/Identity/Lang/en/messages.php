@@ -25,4 +25,10 @@ return [
     'notification_new_device_title' => 'New sign-in to your account',
     'notification_new_device_body' => 'Your account was signed in on :device. If this was not you, sign out that phone from Devices and contact support.',
     'notification_contact_changed_title' => 'Your account details changed',
+    'notice_deletion_requested' => 'We received a request to delete your Hamma Shift account. It will be deleted after the waiting period. To keep it, sign in to the app and cancel the deletion.',
+    'notice_deletion_requested_subject' => 'Your account will be deleted',
+    'notice_deletion_cancelled' => 'The deletion of your Hamma Shift account was cancelled. Your account is active again.',
+    'notice_deletion_cancelled_subject' => 'Account deletion cancelled',
+    'export_ready_title' => 'Your data is ready',
+    'export_ready_body' => 'The copy of your data you asked for is ready to download for 72 hours.',
 ];

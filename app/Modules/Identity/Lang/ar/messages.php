@@ -25,4 +25,10 @@ return [
     'notification_new_device_title' => 'تسجيل دخول جديد إلى حسابك',
     'notification_new_device_body' => 'تم تسجيل الدخول إلى حسابك من :device. إن لم تكن أنت، فأخرج ذلك الجهاز من قائمة الأجهزة وتواصل مع الدعم.',
     'notification_contact_changed_title' => 'تغيّرت بيانات حسابك',
+    'notice_deletion_requested' => 'تلقّينا طلباً بحذف حسابك في همّة شفت. سيُحذف بعد انتهاء فترة الانتظار. للإبقاء عليه، سجّل الدخول إلى التطبيق وألغِ الحذف.',
+    'notice_deletion_requested_subject' => 'سيُحذف حسابك',
+    'notice_deletion_cancelled' => 'أُلغي حذف حسابك في همّة شفت، وحسابك نشط من جديد.',
+    'notice_deletion_cancelled_subject' => 'أُلغي حذف الحساب',
+    'export_ready_title' => 'بياناتك جاهزة',
+    'export_ready_body' => 'نسخة بياناتك التي طلبتها جاهزة للتنزيل خلال 72 ساعة.',
 ];

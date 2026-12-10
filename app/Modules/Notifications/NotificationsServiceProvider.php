@@ -10,8 +10,10 @@ use App\Modules\Notifications\Policies\BroadcastPolicy;
 use App\Modules\Notifications\Policies\NotificationPolicy;
 use App\Modules\Notifications\Services\DatabaseNotifier;
 use App\Modules\Notifications\Services\NotificationsEraser;
+use App\Modules\Notifications\Services\NotificationsExporter;
 use App\Shared\Contracts\Notifier;
 use App\Shared\Contracts\UserDataEraser;
+use App\Shared\Contracts\UserDataExporter;
 use App\Shared\Providers\ModuleServiceProvider;
 use Illuminate\Support\Facades\Gate;
 
@@ -30,6 +32,7 @@ final class NotificationsServiceProvider extends ModuleServiceProvider
     {
         $this->app->singleton(Notifier::class, DatabaseNotifier::class);
         $this->app->tag([NotificationsEraser::class], UserDataEraser::TAG);
+        $this->app->tag([NotificationsExporter::class], UserDataExporter::TAG);
     }
 
     public function boot(): void
