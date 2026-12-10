@@ -37,7 +37,8 @@ final class DeviceController
     /** Decision NT11: only a phone signed in with a device token has a push token. */
     public function pushToken(PushTokenRequest $request, SetPushToken $action): Response
     {
-        /** @var mixed $token  a TransientToken for website sessions, despite the declared type */
+        // A TransientToken for website sessions, despite the declared type.
+        /** @var mixed $token */
         $token = $this->user($request)->currentAccessToken();
         $device = $token instanceof PersonalAccessToken
             ? UserDevice::query()->where('token_id', $token->getKey())->first()
