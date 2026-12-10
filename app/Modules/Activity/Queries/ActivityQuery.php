@@ -37,7 +37,7 @@ final class ActivityQuery
 
     public function stepTarget(string $userId): int
     {
-        return ActivitySetting::query()->find($userId)?->step_target ?? ActivitySetting::DEFAULT_STEP_TARGET;
+        return ActivitySetting::query()->find($userId)->step_target ?? ActivitySetting::DEFAULT_STEP_TARGET;
     }
 
     /**
