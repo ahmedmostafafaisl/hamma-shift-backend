@@ -38,6 +38,7 @@ it('needs a recent confirmation, refuses staff, signs out everywhere and sends a
     Queue::fake([SendAccountNotice::class]);
     $user = User::factory()->create(['email' => 'aisha@example.com', 'email_verified_at' => now()]);
     $token = deviceToken($user);
+    $this->travel(16)->minutes();   // a fresh sign-in counts as a recent confirmation
 
     $this->postJson('/api/v1/app/me/deletion', [], asBearer($token))->assertForbidden()->assertJsonPath('error.code', 'REAUTHENTICATION_REQUIRED');
 

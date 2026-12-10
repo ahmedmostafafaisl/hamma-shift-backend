@@ -73,7 +73,7 @@ final class AccountController
             'created_at' => $export->created_at->toIso8601ZuluString(),
             'ready_at' => $export->ready_at?->toIso8601ZuluString(),
             'expires_at' => $export->expires_at?->toIso8601ZuluString(),
-            'download_url' => $ready ? URL::temporarySignedRoute('identity.me.exports.download', $export->expires_at, ['id' => $export->id]) : null,
+            'download_url' => $ready ? URL::temporarySignedRoute('app.identity.me.exports.download', $export->expires_at, ['id' => $export->id]) : null,
         ];
     }
 
