@@ -1,6 +1,6 @@
 # Food diary (M7) — API design for review
 
-**Status:** draft for review (10 Dec 2026).
+**Status:** approved by the API owner on 10 Dec 2026 (decisions D1–D12 as proposed).
 **Scope (as I understand it, please confirm in D1):** a personal food diary — log menu items (M5), barcode products (M5) and manual entries; daily totals in the Riyadh business day; a daily calorie budget; water. Website and app only; no dashboard view (staff never read diaries, ADR-004).
 **Decisions it implements:** ADR-002 (ULIDs, provenance), ADR-004 (ownership), ADR-005 (cursor lists, idempotent diary writes), ADR-006 (stored text unchanged), ADR-007 (diary is personal data; health fields consent-gated), ADR-008 (`DiaryEntryLogged` after commit).
 
