@@ -46,7 +46,7 @@ final readonly class CalorieBudget
 
     public static function waterTarget(?DiarySetting $settings): int
     {
-        return $settings?->water_target_ml ?? self::DEFAULT_WATER_ML;
+        return $settings->water_target_ml ?? self::DEFAULT_WATER_ML;
     }
 
     public static function fromProfile(EnergyProfile $p): ?int
